@@ -2,8 +2,8 @@
 as a note to the MIDI synthesizer Windows comes with (Microsoft GS Wavetable Synth).
 
 Only the standard library: winmm through ctypes.  Nothing here touches Windows until ``Audition()`` is
-created.  Notes should be timed by ``timeline.compile_ringing``: under the tapped timeline every note would
-be cut off 35 ms after it was struck.
+created.  Notes should be timed by ``timeline.compile_ringing``: timed as the keys are held in the game,
+every note would be cut off at its written end, where the lyre's rings on.
 """
 
 from __future__ import annotations
