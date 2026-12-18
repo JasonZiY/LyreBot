@@ -277,15 +277,19 @@ class PillButton(OnPage, tk.Canvas):
 
 
 class Choice(PillButton):
-    """A rounded "100% ⌄" that opens a small menu of options."""
+    """A rounded "100% ⌄" that opens a small menu of options.  A None among the options is a rule drawn
+    between those before it and those after."""
 
-    def __init__(self, parent: tk.Widget, theme: Theme, variable: tk.StringVar, options: tuple[str, ...],
+    def __init__(self, parent: tk.Widget, theme: Theme, variable: tk.StringVar, options: tuple[str | None, ...],
                  on_change: Callable[[], None], actions: tuple[tuple[str, Callable[[], None], object], ...] = ()):
         self.variable, self.options = variable, options
         super().__init__(parent, theme, variable.get(), self.open, chevron=True)
         self.menu = PopupMenu(self, theme)
         for option in options:
-            self.menu.add_radiobutton(label=option, value=option, variable=variable, command=on_change)
+            if option is None:
+                self.menu.add_separator()
+            else:
+                self.menu.add_radiobutton(label=option, value=option, variable=variable, command=on_change)
         if actions:
             self.menu.add_separator()
         for label, command, icon in actions:
@@ -297,7 +301,8 @@ class Choice(PillButton):
     def allow(self, allowed: tuple[str, ...] | None) -> None:
         """Grey out the options not in ``allowed``; None allows them all."""
         for index, option in enumerate(self.options):
-            self.menu.entryconfigure(index, state="normal" if allowed is None or option in allowed else "disabled")
+            if option is not None:
+                self.menu.entryconfigure(index, state="normal" if allowed is None or option in allowed else "disabled")
 
     def open(self) -> None:
         """The menu opens under the choice, or over it when the screen ends below."""

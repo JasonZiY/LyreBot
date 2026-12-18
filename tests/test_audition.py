@@ -3,8 +3,9 @@
 import threading
 import unittest
 
-from lyrebot.audition import (ALL_NOTES_OFF, ALL_SOUND_OFF, CONTROL, HARP, INSTRUMENTS, MIDI_MAPPER, NOTE_OF, NOTE_OFF,
-                              NOTE_ON, PIANO, PROGRAM, TAIL, VELOCITY, Audition, AuditionError, message)
+from lyrebot.audition import (ALL_NOTES_OFF, ALL_SOUND_OFF, CONTROL, FADING, HARP, HORN, INSTRUMENTS, MIDI_MAPPER,
+                              NOTE_OF, NOTE_OFF, NOTE_ON, PIANO, PROGRAM, SUSTAINED, TAIL, VELOCITY, Audition,
+                              AuditionError, message, sustains)
 from lyrebot.player import play
 from lyrebot.score import KEYS, parse_score
 from lyrebot.timeline import RING, compile_ringing, compile_timeline
@@ -95,6 +96,12 @@ class Synthesizer(unittest.TestCase):
         self.assertEqual(len({name for _, name in INSTRUMENTS}), len(INSTRUMENTS))
         self.assertTrue(all(1 <= program <= 128 for program in programs))
 
+    def test_those_that_fade_come_before_those_that_sound_for_as_long_as_a_key_is_held(self):
+        self.assertEqual(INSTRUMENTS, FADING + SUSTAINED)
+        self.assertEqual((len(FADING), SUSTAINED[0]), (12, (HORN, "圆号")))
+        self.assertEqual([sustains(program) for program, _ in INSTRUMENTS], [False] * 12 + [True] * len(SUSTAINED))
+        self.assertFalse(sustains(128))  # not one that is offered
+
     def test_a_press_starts_its_note_and_a_release_or_a_new_strike_ends_it(self):
         synth, api, _ = opened()
         synth.send(("a", "g"), True)
@@ -181,7 +188,42 @@ class Ringing(unittest.TestCase):
         self.assertEqual(short.events[-1].at, 2.25)  # a short one rings on past the end
 
 
+class Timed(FakeWinMM):
+    """Also when each note was started and ended, by ``clock``: (seconds, "on"/"off", pitch)."""
+
+    def __init__(self, clock):
+        super().__init__()
+        self.clock, self.times = clock, []
+
+    def short(self, handle, packed):
+        super().short(handle, packed)
+        kind = {NOTE_ON: "on", NOTE_OFF: "off"}.get(packed & 0xFF)
+        if kind:
+            self.times.append((round(self.clock.now, 3), kind, packed >> 8 & 0xFF))
+
+
 class Heard(unittest.TestCase):
+    def test_what_sounds_while_its_key_is_held_is_heard_for_as_long_as_the_game_holds_the_key(self):
+        text = "speed=120\na.a.d-\n"
+        clock = Clock()
+        synth, api, _ = opened(Timed(clock), program=HORN)
+        reason = play(compile_timeline(parse_score(text)), synth, synth.foreground(), threading.Event(),
+                      clock=clock, sleep=clock.sleep)
+        self.assertEqual(reason, "done")
+        # a for a quarter of a second, let go 35 ms before it is struck again, then to its end as d begins
+        wanted = [(0.0, "on", 60), (0.215, "off", 60), (0.25, "on", 60), (0.5, "off", 60), (0.5, "on", 64),
+                  (1.0, "off", 64)]
+        self.assertEqual([note[1:] for note in api.times], [note[1:] for note in wanted])
+        for (at, *_), (due, *_) in zip(api.times, wanted):
+            self.assertAlmostEqual(at, due, delta=0.002)
+        self.assertEqual(api.log[-2:], [("reset", 0x5150), ("close", 0x5150)])
+
+        clock = Clock()  # the same song on one that fades: every note rings its two seconds, or until struck again
+        synth, api, _ = opened(Timed(clock))
+        play(compile_ringing(parse_score(text)), synth, synth.foreground(), threading.Event(), clock=clock,
+             sleep=clock.sleep)
+        self.assertEqual([round(at, 2) for at, kind, _ in api.times if kind == "off"], [0.25, 2.25, 2.5])
+
     def test_the_player_drives_it_and_always_closes_it(self):
         clock = Clock()
         synth, api, _ = opened()

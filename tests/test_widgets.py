@@ -205,6 +205,20 @@ class Pieces(unittest.TestCase):
         choice.menu.invoke(2)  # a disabled option is not taken
         self.assertEqual(value.get(), "单曲循环")
 
+    def test_a_choice_draws_a_rule_where_its_options_are_parted(self):
+        value = tk.StringVar(master=self.root, value="钢琴")
+        choice = Choice(self.root, self.theme, value, ("钢琴", "竖琴", None, "圆号"), lambda: None)
+        menu = choice.menu
+        self.assertEqual([menu.type(index) for index in range(4)], ["radiobutton", "radiobutton", "separator", "radiobutton"])
+        menu.invoke(2)  # the rule is not an option
+        self.assertEqual(value.get(), "钢琴")
+        menu.invoke(3)
+        self.assertEqual((value.get(), choice.text), ("圆号", "圆号"))
+        choice.allow(("钢琴", "圆号"))  # the options after the rule are greyed out by their own places
+        self.assertEqual([menu.entrycget(index, "state") for index in range(4)], ["normal", "disabled", "disabled", "normal"])
+        choice.allow(None)
+        self.assertEqual([menu.entrycget(index, "state") for index in (0, 1, 3)], ["normal"] * 3)
+
     def test_a_writing_line_hints_only_while_empty(self):
         line = WritingLine(self.root, self.theme, hint="搜索曲名")
         line.pack()

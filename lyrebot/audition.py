@@ -2,8 +2,11 @@
 as a note to the MIDI synthesizer Windows comes with (Microsoft GS Wavetable Synth).
 
 Only the standard library: winmm through ctypes.  Nothing here touches Windows until ``Audition()`` is
-created.  Notes should be timed by ``timeline.compile_ringing``: timed as the keys are held in the game,
-every note would be cut off at its written end, where the lyre's rings on.
+created.  How the notes should be timed depends on the instrument (``sustains``).  One that is struck or
+plucked fades by itself, as the lyre does: its notes are timed by ``timeline.compile_ringing``, since
+timed as the keys are held in the game every note would be cut off at its written end.  One that is blown
+or bowed sounds for as long as its key is down: its notes are timed by ``timeline.compile_timeline``, the
+keys as the game is sent them, so that how long each is held can be heard.
 """
 
 from __future__ import annotations
@@ -20,8 +23,13 @@ from .keyboard import stop_pressed
 
 NOTE_OF = {key: pitch for pitch, key in KEY_OF.items()}  # z = C3 (48), a = C4 (60), q = C5 (72), u = B5
 PIANO, HARP = 1, 47  # General MIDI's Acoustic Grand Piano and Orchestral Harp, numbered from 1 as in its list
-INSTRUMENTS = ((PIANO, "钢琴"), (HARP, "竖琴"), (9, "钢片琴"), (10, "钟琴"), (11, "八音盒"), (12, "颤音琴"),
-               (13, "马林巴"), (16, "扬琴"), (25, "尼龙弦吉他"), (46, "弦乐拨奏"), (108, "筝"), (109, "卡林巴"))
+HORN = 61  # its French Horn
+# Struck or plucked: a note fades by itself however long its key is held.
+FADING = ((PIANO, "钢琴"), (HARP, "竖琴"), (9, "钢片琴"), (10, "钟琴"), (11, "八音盒"), (12, "颤音琴"),
+          (13, "马林巴"), (16, "扬琴"), (25, "尼龙弦吉他"), (46, "弦乐拨奏"), (108, "筝"), (109, "卡林巴"))
+# Blown or bowed (the reed organ, pumped): a note sounds for as long as its key is down.
+SUSTAINED = ((HORN, "圆号"), (74, "长笛"), (21, "风琴"), (49, "弦乐"))
+INSTRUMENTS = FADING + SUSTAINED  # all that are offered, in the order they are listed
 VELOCITY = 96  # every note alike: the lyre has no loud and soft
 CHANNEL = 0
 SYNTH = "GS Wavetable"  # part of the name of Windows' own synthesizer
@@ -89,6 +97,12 @@ class _WinMM:
 
     def close(self, handle: int) -> None:
         self.dll.midiOutClose(handle)
+
+
+def sustains(program: int) -> bool:
+    """Whether General MIDI instrument ``program`` sounds a note for as long as its key is held, rather
+    than letting it fade."""
+    return any(program == sustained for sustained, _ in SUSTAINED)
 
 
 def message(status: int, first: int, second: int = 0) -> int:

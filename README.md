@@ -59,7 +59,7 @@
 
 试听时 LyreBot 留在前台，正在响的音和它所在小节的小节号变成橙色，页面跟着往下翻；自己滚动去看别处时，页面先不跟。<img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 换成 <img src="assets/readme/halt.png" alt="■" height="22" align="absmiddle">，点它或按 <kbd>F8</kbd> 停止，停下时亮着的音，就是下次点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 接着听的地方。听的时候点别的音，直接跳到那里。速度用曲目页「速度」里选的那个，只放一遍。试听时不能演奏、录音或记录演奏；翻回曲目，试听就停下。曲谱文件改了，简谱页一两秒后会照新的重画。
 
-左下角选音色，默认是钢琴，还有竖琴、钢片琴、八音盒、筝、卡林巴等十二种，试听途中换也立刻生效，选过的下次打开还在。音色选项右边的 <img src="assets/readme/grow.png" alt="放大" height="22" align="absmiddle"> 把窗口放大到一行正好四小节、任意相邻的四行都放得下（屏幕不够大时以屏幕为限）；再点一次（这时它是 <img src="assets/readme/shrink.png" alt="缩小" height="22" align="absmiddle">）缩回最窄的窗口。翻回曲目时，放大了的窗口先缩回去。
+左下角选音色，默认是钢琴，还有竖琴、钢片琴、八音盒、筝、卡林巴等十二种，都和诗琴一样，弹响以后声音自己慢慢消失。分隔线下面另有圆号、长笛、风琴、弦乐四种，键按多久它们就响多久，按的长短和在游戏里演奏时一模一样，用来听曲谱里写的时值对不对；想在晚风圆号这样按住才一直响的乐器上演奏，先用它们听一遍。试听途中换音色也立刻生效（在这两类之间换，会顿一下，再从原处接着听），选过的下次打开还在。音色选项右边的 <img src="assets/readme/grow.png" alt="放大" height="22" align="absmiddle"> 把窗口放大到一行正好四小节、任意相邻的四行都放得下（屏幕不够大时以屏幕为限）；再点一次（这时它是 <img src="assets/readme/shrink.png" alt="缩小" height="22" align="absmiddle">）缩回最窄的窗口。翻回曲目时，放大了的窗口先缩回去。
 
 ## 修改原文
 

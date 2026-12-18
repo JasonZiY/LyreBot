@@ -23,7 +23,7 @@ from typing import Callable
 
 from . import chrome, dialogs, guide, icons, quickstart
 from .arrange import ARRANGED, ArrangeError, arrange, arrange_file, save_score
-from .audition import INSTRUMENTS, PIANO, Audition, AuditionError
+from .audition import FADING, INSTRUMENTS, PIANO, SUSTAINED, Audition, AuditionError, sustains
 from .collate import pinyin_key
 from . import jianpu
 from .jianpu import export as export_jianpu
@@ -42,7 +42,7 @@ from .theme import (CACHE_ROOT, CHOSEN_TINT, FAINT, GOLD, GOLD_SOFT, HAIR, HOVER
 from .timeline import compile_ringing, compile_timeline
 from .transcribe import AUDIO_SUFFIXES, Tools, TranscribeError, find_tools, tool_folders, transcribe
 from .widgets import (Callout, Choice, IconButton, Manuscript, OneLine, Ornament, PageLine, Picture, PopupMenu,
-                      Sheet, TitleBar, Words)
+                      Sheet, TitleBar, Tooltip, Words)
 
 PROJECT = Path(__file__).resolve().parent.parent
 SCORES_DIR = PROJECT / "txt"
@@ -72,6 +72,7 @@ LET_GO = "松开后从该小节开始"  # while the knob is dragged: the bar cou
 HEARING = "正在试听 · 点 ■ 或按 F8 停止，点别的音从那里接着听"
 TO_HEAR = "点简谱上的任何一个音，从那里开始听"
 HEAR_TIP, HALT_TIP = "试听", "停止试听（F8）"
+TIMBRE_TIP = "试听的音色 · 分隔线下的几种，键按多久就响多久"
 TO_SCORE, TO_SONGS = "翻到简谱，试听", "翻回曲目"
 GROW_TIP, SHRINK_TIP = "放大：一行四小节，放得下相邻四行", "缩回窄窗"
 # The second ribbon, green, on the 简谱 page and the page behind it, where the score's text is written.
@@ -902,6 +903,7 @@ class App:
         self.synth: Audition | None = None  # the synthesizer open while a song is heard
         self.leaping = threading.Event()  # set when a note is clicked while hearing: go on from ``leap_to``
         self.leap_to = 0.0  # seconds into the song
+        self.retiming = threading.Event()  # set when, while hearing, an instrument timed the other way is chosen
         self.hearing = 0  # counts the stretches heard, so that progress from one cut short is not shown
         self.leaf = False  # the 简谱 page is shown, not the songs
         self.where = "songs"  # the page shown: "songs", "leaf" (the 简谱) or "text" (the score's text)
@@ -916,6 +918,7 @@ class App:
         self.quickstart: tk.Toplevel | None = None  # the 快速开始 card, while it is open (``toggle_quickstart``)
         self.leaf_song: tuple[Path, float, Score, object, float] | None = None  # on it: file, its time, score,
         self.leaf_from: float | None = None  # timeline, speed; and where ▶ goes on from (seconds), if stopped
+        self.leaf_held: object = None  # the same song as its keys are held in the game, for what sounds that long
         self.leaf_bars: list[float] = []  # when its bars begin, in seconds at that speed
         self.leaves: dict[tuple[Path, float | None], tuple] = {}  # songs read for it lately: (score, 简谱 sheet)
         self.ribbon_inside = False
@@ -1895,20 +1898,29 @@ class App:
             return
         path, _, score, timeline, speed = self.leaf_song
         self.leaping.clear()
+        self.retiming.clear()
         self.leaf_from = None
         self.auditioning = True
         self.set_playing(False, auditioning=True)
         self.leaf_status.configure(text="正在打开系统的 MIDI 合成器…", fg=MUTED)
         self.root.title(f"{path.stem} · 试听 · LyreBot")
         self.cancel = threading.Event()
-        self.worker = threading.Thread(target=self.run_audition, args=(path, timeline, begin, speed), daemon=True)
+        self.worker = threading.Thread(target=self.run_audition, args=(path, (timeline, self.leaf_held), begin, speed),
+                                       daemon=True)
         self.worker.start()
 
     def pick_timbre(self) -> None:
-        """The instrument chosen on the 简谱 page: kept for next time, and heard at once if a song is playing."""
+        """The instrument chosen on the 简谱 page: kept for next time, and heard at once if a song is playing.
+        One whose notes fade and one that sounds for as long as a key is held are timed differently
+        (``run_audition``): chosen in place of the other kind while a song is heard, it is not put on the
+        notes already timed, but the song goes on from where it is, timed for it."""
+        before = self.timbre
         self.timbre = dict((name, program) for program, name in INSTRUMENTS)[self.timbre_name.get()]
         if self.settings:
             write_timbre(self.timbre, self.settings)
+        if self.auditioning and sustains(self.timbre) != sustains(before):
+            self.retiming.set()
+            return
         synth = self.synth
         if synth is not None:
             try:
@@ -1916,28 +1928,47 @@ class App:
             except AuditionError:
                 pass  # closing just then: the next one opens on it
 
-    def run_audition(self, path: Path, timeline, begin: float, speed: float) -> None:
+    def run_audition(self, path: Path, timelines: tuple, begin: float, speed: float) -> None:
+        """Hear the song from ``begin``.  ``timelines`` are the song as its notes ring, for an instrument
+        whose notes fade, and as its keys are held in the game, for one that sounds for as long as that:
+        whichever suits the instrument chosen as each stretch begins."""
         post = self.updates.put
+        ringing, held = timelines
         try:
             while True:
                 hearing = self.hearing
                 reached = [begin]
+                halted: list[float] = []  # when the player was stopped for an instrument timed the other way
 
                 def progress(at: float) -> None:
                     reached[0] = at
                     post(("heard", (hearing, at)))
+
+                def interrupt() -> bool:
+                    if self.leaping.is_set():
+                        return True
+                    if self.retiming.is_set() and not halted:
+                        halted.append(time.perf_counter())
+                    return bool(halted)
+                self.retiming.clear()
                 program = self.timbre
-                synth = self.synth = Audition(program, interrupt=self.leaping.is_set)
+                synth = self.synth = Audition(program, interrupt=interrupt)
                 if self.timbre != program:  # changed while it opened
                     synth.instrument(self.timbre)
+                began = time.perf_counter()
                 try:
-                    reason = play(timeline, synth, synth.foreground(), self.cancel, progress, start=begin)
+                    reason = play(held if sustains(program) else ringing, synth, synth.foreground(), self.cancel,
+                                  progress, start=begin)
                 finally:
                     self.synth = None
-                if self.leaping.is_set() and not self.cancel.is_set():  # another note was clicked
-                    self.leaping.clear()
-                    begin = self.leap_to
-                    continue
+                if not self.cancel.is_set():
+                    if self.leaping.is_set():  # another note was clicked
+                        self.leaping.clear()
+                        begin = self.leap_to
+                        continue
+                    if halted:  # an instrument timed the other way was chosen: on from where it stopped
+                        begin += halted[0] - began
+                        continue
                 post(("heard end", (reason, reached[0])))
                 return
         except AuditionError as error:
@@ -2129,9 +2160,12 @@ class App:
         self.leaf_panel = Sheet(root, theme)
         row = Sheet(self.leaf_panel, theme)
         row.pack(fill="x")
-        self.timbre_choice = Choice(row, theme, self.timbre_name, tuple(name for _, name in INSTRUMENTS),
+        # Those whose notes fade, a rule, and those that sound for as long as a key is held.
+        self.timbre_choice = Choice(row, theme, self.timbre_name,
+                                    (*(name for _, name in FADING), None, *(name for _, name in SUSTAINED)),
                                     self.pick_timbre)
         self.timbre_choice.pack(side="left")
+        self.timbre_tip = Tooltip(self.timbre_choice, TIMBRE_TIP, theme)
         self.size_button = IconButton(row, self.grow_images, self.toggle_size, GROW_TIP, theme)
         self.size_button.pack(side="left", padx=(px(6), 0))
         self.hear_button = IconButton(row, self.play_images, self.press_hear, HEAR_TIP, theme)
@@ -2269,6 +2303,7 @@ class App:
             timeline = self.leaf_song[3]  # the same song at the same speed: as it was
         else:
             timeline = compile_ringing(score, speed)
+            self.leaf_held = compile_timeline(score, speed)  # (struck at the same moments: ``score_view.time``)
             self.leaf_from = None  # a new song, or at another speed: where it stopped is elsewhere in time
             if sheet is not None:
                 again = self.leaf_song is not None and self.leaf_song[0] == path  # (its file changed): still there

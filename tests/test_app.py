@@ -794,11 +794,12 @@ class Folders(unittest.TestCase):
 
         def play(timeline, synth, target, cancel, progress, start=0.0):
             self.assertEqual(target, 0)
+            synth.timeline = timeline  # the one it was given to play
             return next(turns)(synth, start, progress)
         path, _, _, timeline, speed = app.leaf_song
         app.auditioning = True
         with mock.patch("lyrebot.app.Audition", side_effect=synthesizer), mock.patch("lyrebot.app.play", side_effect=play):
-            app.run_audition(path, timeline, begin, speed)
+            app.run_audition(path, (timeline, app.leaf_held), begin, speed)
         app.poll()
         return made
 
@@ -906,9 +907,10 @@ class Folders(unittest.TestCase):
         with mock.patch.object(app, "run_audition") as run:
             app.press_hear()
             app.worker.join(5)
-        heard_path, timeline, begin, speed = run.call_args.args
+        heard_path, (timeline, held), begin, speed = run.call_args.args
         self.assertEqual((heard_path, begin, speed), (path, 0.0, 1.0))
         self.assertEqual(next(event.at for event in timeline.events if not event.down), 2.0)  # notes ring
+        self.assertEqual(next(event.at for event in held.events if not event.down), 1.0)  # or last as they are held
         # LyreBot stays in front while it is heard: the page's ■ is live, and nothing else can start.
         self.assertTrue(app.auditioning)
         self.assertEqual((app.hear_button.images, app.hear_button.enabled), (app.halt_images, True))
@@ -1000,6 +1002,84 @@ class Folders(unittest.TestCase):
         self.assertEqual(starts, [0.0, 8.0])
         self.assertEqual(len(made), 2)  # the synthesizer was closed and opened again
         self.assertTrue(app.leaf_status.cget("text").startswith("试听完毕"))
+
+    def test_an_instrument_that_sounds_while_its_key_is_held_is_timed_by_the_keys(self):
+        from lyrebot.app import App
+        from lyrebot.audition import HORN, sustains
+        path, _ = self.three_bars()
+        app = App(self.window(), self.scores, self.midi)
+        self.leaf(app, path)
+        ringing, held = app.leaf_song[3], app.leaf_held
+        ends = lambda timeline: [event.at for event in timeline.events if not event.down][:3]  # noqa: E731
+        self.assertEqual(ends(ringing), [2.0, 3.0, 4.0])  # each note of a second rings for two
+        self.assertEqual(ends(held), [1.0, 2.0, 3.0])  # and its key is held for one
+        self.assertEqual([e.at for e in held.events if e.down], [e.at for e in ringing.events if e.down])
+        made = self.heard(app, lambda synth, start, progress: "done")
+        self.assertIs(made[0].timeline, ringing)  # the piano fades
+        menu, names = app.timbre_choice.menu, self.labels(app.timbre_choice.menu)
+        menu.invoke(names.index("圆号"))
+        self.assertTrue((app.timbre, sustains(app.timbre)) == (HORN, True) and not app.retiming.is_set())
+        made = self.heard(app, lambda synth, start, progress: "done")
+        self.assertEqual(made[0].program, HORN)
+        self.assertIs(made[0].timeline, held)
+
+    def test_choosing_an_instrument_timed_the_other_way_goes_on_from_where_the_song_is(self):
+        from unittest import mock
+        from lyrebot.app import App, PIANO
+        from lyrebot.audition import HORN
+        path, _ = self.three_bars()
+        app = App(self.window(), self.scores, self.midi)
+        self.leaf(app, path)
+        menu, names = app.timbre_choice.menu, self.labels(app.timbre_choice.menu)
+        starts = []
+
+        def to_the_horn(synth, start, progress):  # chosen while the piano is heard
+            starts.append(start)
+            self.assertFalse(synth.interrupt())
+            self.assertIs(app.synth, synth)
+            menu.invoke(names.index("圆号"))
+            synth.instrument.assert_not_called()  # not put on notes timed to ring
+            self.assertTrue(app.retiming.is_set())
+            self.assertTrue(synth.interrupt())  # which stops the player as F8 would
+            return "stopped"
+
+        def to_the_flute(synth, start, progress):  # another that sounds as long: heard on it at once
+            starts.append(start)
+            self.assertFalse(app.retiming.is_set())
+            menu.invoke(names.index("长笛"))
+            synth.instrument.assert_called_once_with(74)
+            self.assertFalse(synth.interrupt())
+            return "done"
+        made = self.heard(app, to_the_horn, to_the_flute, begin=4.0)
+        self.assertEqual([synth.program for synth in made], [PIANO, HORN])
+        self.assertEqual([synth.timeline for synth in made], [app.leaf_song[3], app.leaf_held])
+        self.assertEqual(starts[0], 4.0)
+        self.assertTrue(4.0 <= starts[1] < 4.5)  # from where it was stopped, not from where it began
+        self.assertTrue(app.leaf_status.cget("text").startswith("试听完毕"))
+
+        late = []
+
+        def as_it_ends(synth, start, progress):  # chosen just as the song comes to its end: it is not begun again
+            late.append(start)
+            app.timbre_name.set("钢琴")
+            app.pick_timbre()
+            self.assertTrue(app.retiming.is_set())
+            return "done"
+        self.heard(app, as_it_ends, begin=11.0)
+        self.assertEqual(late, [11.0])
+        app.auditioning = False
+        app.retiming.clear()
+        app.timbre_name.set("圆号")
+        app.pick_timbre()
+        self.assertFalse(app.retiming.is_set())  # nothing is heard: there is nothing to time again
+        app.quiet_until = 0
+        app.retiming.set()  # left over from before
+        with mock.patch.object(app, "run_audition"):
+            app.audition()
+            app.worker.join(5)
+        self.assertFalse(app.retiming.is_set())  # a song heard anew begins clean
+        app.worker, app.auditioning = None, False
+        app.set_playing(False)
 
     def test_turning_pages_puts_the_other_page_away_and_reads_a_song_only_once(self):
         from unittest import mock
@@ -1484,7 +1564,8 @@ class Folders(unittest.TestCase):
     def test_the_instrument_is_chosen_on_the_score_page_kept_and_heard_at_once(self):
         import json
         from unittest import mock
-        from lyrebot.app import App, INSTRUMENTS, PIANO, read_timbre, write_timbre
+        from lyrebot.app import (App, FADING, INSTRUMENTS, PIANO, SUSTAINED, TIMBRE_TIP, read_timbre,
+                                 write_timbre)
         path, _ = self.three_bars()
         settings = self.root / "settings.json"
         app = App(self.window(), self.scores, self.midi, settings=settings)
@@ -1493,7 +1574,9 @@ class Folders(unittest.TestCase):
         self.assertTrue(app.timbre_choice.text.startswith("钢琴"))
         menu = app.timbre_choice.menu
         names = self.labels(menu)
-        self.assertEqual(names, [name for _, name in INSTRUMENTS])
+        self.assertEqual(names, [name for _, name in FADING] + ["—"] + [name for _, name in SUSTAINED])
+        self.assertEqual([name for name in names if name != "—"], [name for _, name in INSTRUMENTS])
+        self.assertEqual(app.timbre_tip.text, TIMBRE_TIP)
         menu.invoke(names.index("竖琴"))
         self.assertEqual(app.timbre, 47)
         self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), {"timbre": 47})
@@ -1523,7 +1606,7 @@ class Folders(unittest.TestCase):
             return "done"
         with mock.patch("lyrebot.app.Audition", side_effect=factory), mock.patch("lyrebot.app.play", side_effect=play):
             app.auditioning = True
-            app.run_audition(path, app.leaf_song[3], 0.0, 1.0)
+            app.run_audition(path, (app.leaf_song[3], app.leaf_held), 0.0, 1.0)
         self.assertEqual(made[0].program, 13)
         made[0].instrument.assert_called_once_with(16)  # so it plays on the one chosen
         self.assertIsNone(app.synth)  # closed with the song
@@ -1600,7 +1683,7 @@ class Folders(unittest.TestCase):
         self.leaf(app, path)
         app.auditioning = True
         with mock.patch("lyrebot.app.Audition", side_effect=AuditionError("这台电脑没有可以发声的 MIDI 设备")):
-            app.run_audition(path, app.leaf_song[3], 0.0, 1.0)
+            app.run_audition(path, (app.leaf_song[3], app.leaf_held), 0.0, 1.0)
         app.poll()
         self.assertEqual(app.leaf_status.cget("text"), "不能试听：这台电脑没有可以发声的 MIDI 设备")
         self.assertEqual(app.leaf_status.cget("fg"), WARN)
