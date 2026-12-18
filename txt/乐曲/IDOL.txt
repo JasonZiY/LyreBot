@@ -1,0 +1,211 @@
+# 由 MIDI 自动编配：IDOL-录音.mid
+# 原曲中途转调，各段分别移调，95% 的音落在白键上
+# 第 1–17 小节相当于 E 大调 / C♯ 小调（4 个升号），降 4 个半音移成 C 大调 / A 小调
+# 第 18–40 小节相当于 B 大调 / G♯ 小调（5 个升号），升 1 个半音移成 C 大调 / A 小调
+# 第 41–114 小节相当于 C 大调 / A 小调（没有升降号），不用移调
+# 第 115–147 小节相当于 D♭ 大调 / B♭ 小调（5 个降号），降 1 个半音移成 C 大调 / A 小调
+# 第 148–161 小节相当于 F♯ 大调 / D♯ 小调（6 个升号），升 6 个半音移成 C 大调 / A 小调
+# 旋律：第 1 部分
+# 拍号 4/4；第 1 声部是旋律，第 2 声部是原曲伴奏弹的音
+# 节拍是从音符推断的：约每分钟 167 拍（四分音符），速度有起伏，逐拍跟随，4/4 拍
+speed=166
+0-.h-m.n.d~h~|0-.cd--.
+j~e~e~u~y~e~j{3/16}h{5/16}d.r.0-|.h--vfh.v.n.
+w.0-e-m-d~h~|xsh.n.v.cdh--.  # 改动 伴奏♯4→v
+j~y~u~e~u~y~e~j~h.r-.|~d~0-.~d~vfh.v.v.
+y-.e--d~h~|nah.n.n.chj-m.cn.c.
+e~y~e~u~y~e~j~h~h.r-.|n~m~d~m~n~c~m~n~c.vfh.v.v.
+w-.e--h'j~e~|xsh.x.x.chj-m~n~m~d~c~n*m*
+speed=153.9
+h~e-.~f-.h.|~d~m~n~c~mj~ch{5/24}d{7/24}vn.v.v.na.
+speed=168
+-e-e-e-|n-cdh-d-cdh-
+w.e-e-w.e-|s.cdh-cdh-s.ndh-
+d~n~c.u-y-u-|0-cmd-n.cnm.md.c.
+0-u-y-u-|cna.c.vmf.v.n.zvn.mf.v.
+q-u-y-u-|zna.v.cmd-n.cnm.md.c.
+0-u--d~*n~c~*|cna.c.cmd.~c.~c.0-
+j-e.t.w.e.j-|m-c-c-c.m.
+.j.e.t.w.h.j-|c-c-c-c.m.
+.j.e.t.w.e.j.w.|c-z-z-z.b.
+w.h.w.e.w.e.h-|v-c.m.c.m.c.m.  # 转调到 B 大调 / G♯ 小调，从这里起升 1 个半音
+.d.h.q.g.s.d.c~b~|c-n--n~x~0.
+s.d.h.q.g.h.h-|n-n.c.n.c.n~b~c~b~
+.d.h.q.g.h.d.g.|n-v.z.z.z.v.z.
+speed=170.2
+s.a.s.d.s.d.n-|n-c.m.m.m.0-
+h-e.~e.~e-h.|m-nah.~h~n.ah.b-  # 改动 伴奏♯5→b
+q.w.e.~e.~e-h.|b.c.ba.~a~b.cah.v-  # 改动 伴奏♯5→b 伴奏♯4→v
+q.w.e.t.e-e.t.|a.s.zvd.g.vd.z.cd.g.
+e-e.t.e.t.y.h.|cd.c.md.g.md.cg.h.c.
+q.w.e.~e.~e.g.h.|m-nah.~ah~n.nah.b-  # 改动 ♯5→g 伴奏♯5→b
+q.w.e.~e.~e-h.|b.c.bah.~ah~b.ah.v.n.  # 改动 伴奏♯5→b 伴奏♯4→v
+q.w.e.t.e-e.t.|a.s.zvd.g.vd.z.cd.g.
+d.h-g.h.e.h-|c.nm-bm.n.cd.n.c.
+a.s.d-q.j-g.|b-vn--mdg-
+.s-a.s.a.d-|.cbn-.b-b-  # 改动 伴奏♯5→b
+speed=163.9
+n.d.s-n.d.s-|z-zvn-.x.xcm-
+d.g.q.j.g.s.d-|.c.cna-b-b-  # 改动 伴奏♯5→b
+speed=172.5
+a.s.d-q.j-g.|z-vn-naf-b-
+.s-a.s.g.d-|bms-c-xbm.b.n-
+n.d.s-s-s.~s~|zc-x-zvn.x-x.
+.s-a.s.a.s-|zvn-x-zvn-.zx.
+s.f.d-m.f.d-|zvn-.cm.c-.cm.
+m.g-h.g.h.j-|c.b-cnm.cm.cnm.m.c.  # 改动 ♯5→g ♯5→g 伴奏♯5→b
+d.g.h-e-h-|c.b.vna-znd-cna.m.  # 转调到 C 大调 / A 小调，从这里起不移调
+g.h-e.h.g.h-|b.na-nd.n.zb.na.cb.
+d.g.h-q-j-|zc.b.xna-vad-cms-
+speed=172.9
+g.h-j.q.w.r-|bm.na-nms.ad.sf.bfh.b.
+e-h-e-h-|zdg-vna-zdg.v.cna.m.
+g.h-d.h.g.h-|cb.na-cna.n.zb.na.cba.
+d.g.h-q-j-|c.b.xna-vad-cms-
+g.h-h-g.h-|cbm.na-cna-bn.na.cna.
+speed=171.2
+q-0-h-0-|a.c.vh-vad-cn.a.
+y.e.h-y.0-.|cs.n-n.cna.zg.h.za.
+y.e.h-y.q.w.q.|zs-x-vna-c-
+y.q.w.e.h.q.g.h.|cs.n-n.b.b.b-  # 改动 伴奏♯5→b 伴奏♯5→b
+d.g.h-e.g.h.q.|z-v-vad-c.~c~
+y.e.h.h.y.0-.|s.n-n.cna.zg.h.za.
+y.e.w.e.h.q.g.h.|bas-x-xna-c-
+d.y-y-t.y-|c.nh-nh-ng.nh-
+-n-n.b.m.n.|c-0---  # 改动 ♯5→b
+a.m.s.a.d.s.f.d.|n.0-.n.0-c.  # 改动 ♭3→s
+s.d.0-h.g.j.h.|v.b.n-cn.0-.  # 改动 ♭3→s ♯5→g 伴奏♯4→v 伴奏♯5→b
+q.j.w.q.e.w.r.e.|cn.0-~d~cn.0.~d~c~d~  # 改动 ♭3→w
+w.e-y.t.y.u.y.|v~d~b.n.~a~cn~a.a.a.a~  # 改动 ♭3→w ♯5→t 伴奏♯4→v 伴奏♯5→b
+t.y-e.w.e.r.e.|cn~a~m.z.~g~cba~g.g.g.g~  # 改动 ♯5→t ♭3→w
+speed=175.2
+w.e-q~f~j~f~q~f~w~f~q~f~|cba~g~0.v-vna.0-.  # 改动 ♭3→w
+j~f~q.w~d~h~d~w~d~h~d~e~j~g~d~|vna.x~d~c-cnm-cm-  # 改动 ♭3→w ♯5→g 伴奏♭3→x
+speed=168.2
+~g~j~d.c~n~m~m~d~h~j~q~j~h~d~|b~0.~n~0-.~b~0.~  # 改动 ♯5→g 伴奏♯5→b 伴奏♯5→b
+e~j~h~d~0.~m~m~d~h~j~q~j~h~d~|0-b~c~b~0-~v~0.~  # 改动 伴奏♯4→v
+e~j~h~d~0.n~m~a~d~h~j~q~j~h~d~|0-v~v~0-.c-
+e~h~j~d~w~h~f~s~w~h~f~s~e~j~g~d~|-x--c-  # 改动 ♭3→w ♯4→f ♭3→s ♭3→w ♯4→f ♭3→s ♯5→g 伴奏♭3→x
+b~m~d~j.d~h~j~q~e~y~u~q~u~y~e~|-n--b-  # 改动 ♯5→b 伴奏♯5→b
+e~j~h~d~0.~m~a~d~h~j~q~j~h~d~|-b~c~b~0-~v-  # 改动 伴奏♯4→v
+~j~h~d~0.f~g~g~h~h~j~q~q~w~w~|-v~a~v.n-v~a~f~s~  # 改动 ♯5→g ♭7→h ♯1→q ♭3→w 伴奏♯1→a 伴奏♭3→s
+e~r~e~w~e~r~e~w~e~g~j~e~y-|h-c~m~d.g-nh-  # 改动 ♭3→w ♭3→w ♯5→g 伴奏♯5→g
+speed=171.8
+d.g.h-g-h-|c.b.vna-znd-cna.c.
+g.h-d.n.b.a-|bm.na-n-z.n.cb.
+c.b.a-d-s-|z-xn-vna-cm-
+b.a-s.d.f.h-|.n-nm.a.s.bf.b.
+g-a-g-h-|zd-vn-znd-cna.m.
+g.h-e.h.g.h-|cb.na-nd.n.zb.na.cb.
+d.g.h-q-j-|zc.b.xna-vad-cms-
+g.h-h-g.h-|cbm.na-cna-cbn.na.n.
+.g.h-q-w-|n-v-ndh-cj.c.
+e.h-h.e.h.w.e.|cma.n-n.cna.z.j.za.
+w.e.h-q-j-|zj.za.x-vah-cdg-
+speed=169
+g.g.d.g.s.d.a.s.|m.nd.n.n.b.b.b.b.  # 改动 伴奏♯5→b 伴奏♯5→b
+d.g.h-q-w-|z-v-ndh.v.cj-
+e.h-h.y.h.w.e.|ma.n-n.cad.z.j.za.
+w.e.h-w-j-|zj.za.x-vas-c.c.
+g.h-y-t.y-|m.n-nh-ng.cnh-
+-~0-d~d.d~*d.*|c-~n-n~n.n~*n.*
+speed=152.9
+.d~*d{13/40}d{3/10}d-d~*d~*d~f~*d*|.n~*n{13/40}n{3/10}n-n~*n~*n~n.  # 改动 伴奏♭7→n
+{1/6}s{1/3}s~*d~f~*d-d~*d~d~*d.|.b-n--n.
+speed=162.4
+.d~*d{7/24}d{1/3}d-d.d.d{1/3}f{1/6}|.n~*n{7/24}n{1/3}n-n.n.n{1/3}n{1/6}  # 改动 伴奏♭7→n
+speed=173.9
+*d~*s.f~h~*f~*d-*d~*d.|-b-n-*n~*n.  # 改动 伴奏♭7→n
+speed=155.5
+d~*d-*d~d~d.d-d~d~|n~*b~n~*b.v~b~v.c~v~*c~*x~c~
+*d~*f~d~*s~*s~*d~f~*d-d~*a*|*x~*n-b-n-n~*n*  # 改动 ♯1→a 伴奏♭7→n 伴奏♭7→n
+*d~*d-d~a~*d~*d-d~*s*|*n~*b~*n~b~*v~b~*v~*c~*v~*b~n~*n*  # 改动 ♯1→a 伴奏♭7→n
+*c~*v~*b~*n~m~*a~*s~q-*h~*|*z~*x~*c~*v~b~*n~*n~ndh-*nd~*  # 改动 ♭7→m ♯1→a ♯1→q 伴奏♯1→z 伴奏♭7→n
+speed=163.3
+.*f~*d.s.d-~f~*s~*|nd~*nd~cn-~*cn~n~cn-.
+speed=148.2
+d-d~*f~h~*f~*d~s~*q-|cn~*a{7/24}c{1/3}n-b-ndh-  # 改动 ♯1→q 伴奏♯1→a 伴奏♭7→n
+speed=160.4
+n-n~*s~*f~d-*d~*f~*h*|c~*z~c~*c~*x~*a~cn.a~c~*cn~*a~*n*  # 改动 伴奏♯1→z 伴奏♯1→a 伴奏♯1→a 伴奏♯1→a
+*f-~f~h~*q.f~*d~s~*q.|*cn~*a.c~*v-*x-ndh.  # 改动 ♯1→q 伴奏♯1→a
+speed=172
+.h-~f~d.s{1/3}d-{1/6}|.nd.nd~*nd~*cn.~cn{1/3}cn{7/24}cn~*cn.
+speed=166.6
+d~*f{7/24}s{1/3}d-{1/3}d{7/24}f~*h.f~d~|cn{2/3}cn{1/3}cn.cn.cn{1/3}n-{1/6}b.  # 改动 伴奏♭7→n
+speed=164.4
+*s~*q-h-h.s.f~d~|.ndh-nd.nd~nd~nd.cn.cn~cn~  # 改动 ♯1→q
+speed=166.7
+-d~s~*a~*s-a~*m{7/24}n{1/3}|*cn~*cn.v-zcn~*v~*v~c-
+speed=149.9
+t~*y{7/24}u{1/3}y-*y-*r~*e~*|cs-n-.n~*n~*v.~  # 改动 ♯5→t
+speed=179.1
+w.e.f.w~*q~*j~*q.~s~*j~|.~v~0.x-.x.~c~
+speed=162.2
+h.g~*g~h~*j.h.0-.|.~*c-*n.0-.  # 改动 ♯5→g ♯5→g
+y-0-.h-0.|n-0-.n-0.
+0--q.w.e-|0---zvn-
+speed=150.9
+q.u-t-w-q.|-cbm-.cbn-.
+w.q.e-.e.w-|--n-xvn-
+h.e.w-e.t.q.u.|-xbm--bn-
+t.w.e-j.q.w-|b-cb--cm-  # 改动 ♯1→q ♭3→w 伴奏♯5→b
+speed=159.5
+u.y.y.r-q-*h~*|-xnf-.xvb-.  # 转调到 D♭ 大调 / B♭ 小调，从这里起降 1 个半音；改动 ♭7→u ♭7→h
+~q{5/12}r{7/12}w-g.*w.*q.|--{1/3}0-{1/6}zb.
+.g.w.q-*f.*g.s~|-.zxv--~b~
+speed=163.3
+{1/3}g-{1/6}f.g-.t.|---b-
+speed=160
+.r.t.w.t.s.d.g.|----
+h-e-h-g.h.|vad-vad-cms-.nad.
+speed=174.6
+.e.h.g.h.g.d.g.|.nad-zba-zba.zba-
+speed=170.2
+h-q-j-g.h.|xna-xah-cdg.c-cad.
+.j.q.w.r-e-|.nm.a.s.bf.c.zdg-
+h-e-h-g.h.|vna-znd.zn.cma.c~m~b.na.
+.e.h.g.h-d.g.|.nd.n.zb.na.zcb.zc.b.
+h-q-j-.h.|xna-vna-cms-mg.n.
+.h-g.h-q-|.cn-bn.n.n.a.c.
+h-d.g.h.q.w.e.|vn-cna.b.cn.a.bsd.nd.
+speed=174.9
+h-.b.n.a.s.d.|n.n-z-.zcn-
+n-a-s.a.s.a.|x-zcn-c-cbm.n.
+s.d.n.a.b.c.s-|n-.b.0-z.z.  # 改动 伴奏♯5→b
+a-c.b.n.a.s.d.|v-z-c-cbm.n.
+n-c.b.n.a.s.d.|-z.z-.zcn-
+s.d.n.a.b.n.c.n.|x-zc-c-0-
+.a-g.h--|0.cn-.nd--  # 改动 ♯1→a
+speed=169.5
+g-.h-q.w.e.|vna--bmd-.ndg.
+speed=171.5
+h-.g.g.h.q.w.|.n.bd.bad-a.dg-
+e-w.e.j.g.d.h.|sfh-.s.mdg-.nd.
+.h-g.h--|.n-b.n-n.n.
+b.n-n-n-n.|zc-v.v.c-c-
+a.s.s.d-s.a.n.|zn.x.x.cbn-x.zn-  # 改动 ♭3→s 伴奏♭3→x
+speed=174.2
+g.h-h-h-h.|xb.n.x.n.cm.n.c.cn.
+q.g.w.q-g.h-|na.b.s.cna-b.n-
+b.n-n-n-n.|0--c-c-
+a.s.s.d-s.a.n.|zn.x.x.cbn-xn.zc-  # 改动 ♭3→s 伴奏♭3→x
+g.h-h-h-h.|xbn.n.x.n.cm.n.c.nm.
+q.j.g.h-h.y-|na.m.b.cbn.n.cn.nh-
+speed=170.7
+j-h-j-q-|cmd-.nmd.nmd.c.ca.c.  # 转调到 F♯ 大调 / D♯ 小调，从这里起升 6 个半音
+j-h-j-q-|vmf-.naf.naf.v.vaf.n.
+j-h-j-q-|cmd-.nmd.nmd.c.cm-
+j----|cmd-.n.d.n.c.m.
+j-h-j-q-|cmd--nmd-c-
+j-h-j-q-|vf--mf-v-
+j-h-j-q-|cmd-n-md-n-
+speed=179
+j----|cmd-c-c--
+speed=167.1
+j----|cd----
+----|----
+j~j~*j~*j~*j~j~*j.j~j~j.j~*j*|d~d~*d~*d~*d~d~*d.d~d~d.d~*d*
+*j~*j~j~j.j~j~j.j~j~j.j~j~|*d~*d~d~d.d~d~d.d~d~d.d~d~
+j.j~j~j.j~*j~j~*j~*j~j~*j~*j*|d.d~d~d.d~*d~d~*d~*d~d~*d~*d*
+*j~*j~*j~j~*j~*j--*|*d~*d~*d~d~*d~*d--*
+0----|0----

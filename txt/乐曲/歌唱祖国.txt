@@ -1,0 +1,57 @@
+# 由 MIDI 自动编配：歌唱祖国-录音.mid
+# 原曲的音阶相当于 F 大调 / D 小调（1 个降号），降 5 个半音移成 C 大调 / A 小调，99% 的音落在白键上
+# 旋律：第 1 部分
+# 拍号 4/4；第 1 声部是旋律，第 2 声部是原曲伴奏弹的音
+# 节拍是从音符推断的：约每分钟 130 拍（四分音符），速度有起伏，逐拍跟随，4/4 拍
+speed=142.6
+0---.g~g~|0----
+speed=120
+g-.g~g~g-.g~g~|bms.bms~bms~bms-bs.bms~bms~bms-
+speed=127.7
+g.f.d.s.d-g.~g~|b-n.n.ba-b.~b~  # 改动 伴奏♭7→n
+speed=121.8
+d-g-g-a-|ba-b-bad-0-
+j-.q.j-j.j.|cdg-cd.cdh.cdg-g.g.
+speed=130.4
+e-e-y.t.r.y.|ah-ah.g.vfh.g.f.vfh.
+t-t.t.t-g{17/24}g{7/24}|bg.g~g~sgj.bg.bg-0-
+h-h-s-s.s.|vaf.f.af.f.xn-n.n.
+g-.f.d-0-|bs.b.b.ba.za-b.*b~*
+speed=128.4
+g-g.~h~g.f.d.*s~*|cd-a-b-b-
+a.q~w~e.e~t~q-t.*t~*|z-bdg-za-g.*g~*
+q-q-y-y.t.|vaf-af-nh-nh.g.
+r-.t.y-0-|xsf-a.g.vfh-s.s.
+t-t.y.t.r.e.s.|bg-g.bgh.g.vf.cd-
+speed=128.9
+a.a~s~d~s~d~g~q-n.m.|z-b-za.bg.0-
+z.~z~c-c-g{1/3}a{1/6}d~g~|0----
+c.~c~n-n-h~h~s'f~h~|0-c-c--  # 改动 ♯4→f
+q.q~q~q-.j.j-|ndh.dh~d~dh.dh.s.s.s.d.
+j-j.j.g--|s.a.ms.ns.b-s.b.
+a-g-h.h-g.|z.z.b.a.na.n.n-
+a-s-g--|n.n.b.v.cd-d.d.
+speed=133.7
+s-q.q.j.j-d.|b.b.gh.bgh.g.g.n-
+s-h-g--|x.z.n.b.b.v.cd.xs.  # 改动 伴奏♭7→n
+t.q~q~t-r-.t.|zag.a.ag.g.h.vf.vf.a.
+h.g.f.h.t.0-.|n-xs-bgj.gj~gj-~
+t.q~q~t.q.t-t.y.|za-za.m.bsg-bg.h.
+t.r.e.w.d-g.g.|bg.f.ndh.s.ba-b.b.
+speed=122.6
+d-g-g-0-|ba-b-bad-a-
+speed=130.4
+t.t~t~t.y.t-t.~t~|cgj.j~g~cgj.ah.cgj-gj.~gj~
+e-e-y.t.r.u.|ah-ah.g.vfh.g.f.vfh.
+t.g.g.g.g-g.g.|bg-b.b.ns-0-
+speed=131.2
+h-h-s-s.s.|vaf.f.af.f.xn-n.n.
+g-.f.d-0-|bs.b.b.ba.za-b.*b~*
+g-g.~h~g.f.d.s.|cd-a-b-b-
+z.a~s~d.d~g~q-g{17/24}g{7/24}|0-cb.c.za-b{17/24}b{7/24}
+q-q-h-h.g.|vaf-af-n-n.b.
+f-.g.h-0-|xvs-a.b.vnf-s.d.
+speed=127.6
+g-0-j.~g.~h.|b-b.bn.bmg.~vb.~cnd.
+j.~a-~a-a~*a.*|xms.~zcb-~zcb-zcb~*zcb.*
+0----|0----
