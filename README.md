@@ -4,13 +4,13 @@
 
 ## 下载
 
-到 [Releases](https://github.com/JasonZiY/LyreBot/releases/latest) 下载 `LyreBot-portable.zip`。它自带 Python，不用另外安装什么；只有从录音生成曲谱要另外下载转录工具，见 [准备转录工具](#准备转录工具)。
+到 [Releases](https://github.com/JasonZiY/LyreBot/releases/latest) 下载名字以 `-portable.zip` 结尾的那个文件，名字里带着版本号，例如 `LyreBot-3.34.2-portable.zip`。它自带 Python，不用另外安装什么；只有从录音生成曲谱要另外下载转录工具，见 [准备转录工具](#准备转录工具)。
 
 1. 解压之前，先右键这个 zip，选「属性」，勾选「常规」页最下面的「解除锁定」，再点「确定」。不然 Windows 会把解压出来的每个文件都当成网上下载的，启动时弹出安全警告。
 2. 解压到一个自己找得到的普通文件夹，例如 `D:\`，里面会多出一个 `LyreBot` 文件夹。曲谱、MIDI 和录音都放在这个文件夹里。
 3. 打开 `LyreBot` 文件夹，照下面的 [使用](#使用) 启动。文件夹里的 `使用说明.pdf` 和这一页内容相同，各个按钮的小图都在，不联网也能看。
 
-电脑上已经装了 Python 3.11 或更新版本的话，也可以直接下载源码（本页上方的 Code → Download ZIP），不用安装其他包，用法完全一样。
+电脑上已经装了 Python 3.11 或更新版本的话，也可以直接下载源码，不用安装其他包，用法完全一样：同一个 Releases 页面上的 Source code (zip)，下载下来叫 `LyreBot-版本号.zip`。本页上方 Code → Download ZIP 给的是最新的改动，名字固定是 `LyreBot-main.zip`，不带版本号。
 
 ## 使用
 
