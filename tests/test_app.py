@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import random
+import re
 import shutil
 import sys
 import tempfile
@@ -2218,6 +2219,21 @@ class Folders(unittest.TestCase):
         self.assertEqual(app.title_label.cget("text"), "选择乐曲")
         self.assertIn("已把「在」移到回收站", app.status_label.cget("text"))
         self.assertEqual(app.browser.yview()[0], 0.0)
+
+
+class Launcher(unittest.TestCase):
+    """LyreBot.vbs, the file a player double-clicks."""
+
+    def test_it_starts_a_windowless_python_in_a_normal_window(self):
+        # pythonw and pyw open no console, so there is nothing to hide; the style 0 (hidden) this file
+        # asked for until 3.34.0 is how a trojan's launcher is written, and the file was blocked as one.
+        text = (Path(__file__).resolve().parent.parent / "LyreBot.vbs").read_text(encoding="utf-16")
+        runs = re.findall(r"^\s*shell\.Run (.+), (\d+), (\w+)$", text, re.MULTILINE)
+        self.assertEqual(len(runs), 3)
+        self.assertIn('own = fso.BuildPath(here, "python\\pythonw.exe")', text)
+        for command, style, wait in runs:
+            self.assertRegex(command, r"\bown\b|pythonw |pyw ")
+            self.assertEqual((style, wait), ("1", "False"))
 
 
 if __name__ == "__main__":
