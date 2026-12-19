@@ -12,6 +12,8 @@ tools/
 jianpu_output/*
 !jianpu_output/README.md
 /python/
+# README.md as a PDF: the portable package is given one when it is built, and a copy may sit here
+/使用说明.pdf
 docs/来源备忘.md
 # The trailer: recordings, scripts, the film and its notes stay on disk
 demo/
