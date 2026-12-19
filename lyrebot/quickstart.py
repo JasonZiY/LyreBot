@@ -5,6 +5,7 @@ ribbons, keys to press, a little 简谱), so that what is read is what is then l
 from __future__ import annotations
 
 import tkinter as tk
+from pathlib import Path
 
 from . import icons
 from .theme import GOLD, GOLD_SOFT, HAIR, INK, MUTED, ORANGE, PAPER, Theme
@@ -21,7 +22,14 @@ STEPS = (
 TIPS = ("游戏里没反应：以管理员身份运行 LyreBot。\n"
         "不会写曲谱：原文页右下角的 ? 里有写法。右键曲子可以移动、导出简谱、删除。")
 README = "想了解更多，建议读一读 LyreBot 文件夹里的 README.md。"  # at the card's foot, left of 收起
+MANUAL = "使用说明.pdf"  # README.md as a document, its pictures in place: the portable package carries one
 CHOSEN = "#F6E3D8"  # the chosen song's breath of orange, on the card's plain paper
+
+
+def note(folder: Path) -> str:
+    """The card's closing words: what to read next.  README.md opened from a folder is text with <img> tags
+    where the controls' pictures go, so where ``folder`` has the PDF made from it, that is the one named."""
+    return README.replace("README.md", MANUAL) if (folder / MANUAL).is_file() else README
 
 
 def fill(frame: tk.Frame, theme: Theme, pictures: dict[str, tk.PhotoImage]) -> None:

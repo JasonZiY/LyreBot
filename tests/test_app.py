@@ -1475,6 +1475,13 @@ class Folders(unittest.TestCase):
         self.assertIsNone(app.guide)
         self.assertFalse(card.winfo_exists())
 
+    def test_quick_start_names_the_manual_where_the_folder_has_one(self):
+        from lyrebot.quickstart import MANUAL, README, note
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(note(Path(folder)), README)  # a checkout: README.md is what there is
+            Path(folder, MANUAL).write_bytes(b"%PDF")  # the portable package: the same words with their pictures
+            self.assertEqual(note(Path(folder)), README.replace("README.md", "使用说明.pdf"))
+
     def test_quick_start_opens_beside_the_window_and_closes_again(self):
         import tkinter as tk
         from lyrebot.app import App
