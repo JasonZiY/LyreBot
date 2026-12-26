@@ -511,6 +511,66 @@ class Menus(unittest.TestCase):
         menu.key(SimpleNamespace(keysym="Escape"))
         self.assertIsNone(menu.window)
 
+    def rest(self, seconds=0.12):
+        """The pointer stays where it is for a while: the menus' timers run."""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            self.root.update()
+            time.sleep(0.01)
+
+    def test_a_submenu_stays_until_the_pointer_rests_on_its_row_again(self):
+        """Resting on 更多 opens its submenu.  The way into it may cut across the rows next to 更多, and the
+        submenu stays where it is; coming back to rest on 更多 closes it."""
+        menu, sub = self.menu, self.sub
+        # The stay is shortened to keep the test short.  And the menus must not close because the focus is
+        # somewhere else, as it is whenever somebody works at the machine while the tests run.
+        for name, value in (("REST", 20), ("watch", lambda menu: None)):
+            patch = mock.patch.object(PopupMenu, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        menu.post(200, 200)
+        menu.window.update()
+
+        def at(onto, index):
+            return SimpleNamespace(x_root=onto.window.winfo_rootx() + 20,
+                                   y_root=onto.window.winfo_rooty() + self.middle(onto, index))
+
+        def move(onto, index):
+            # Told to the menu itself: an event made for a window that another one's grab covers waits
+            # in Tk's queue, and may then arrive after the next one.
+            menu.pointer("motion", at(onto, index))
+        move(menu, 3)
+        self.assertIsNone(sub.window)  # so far the pointer may only be passing
+        self.rest()
+        self.assertIsNotNone(sub.window)
+        move(menu, 5)  # slanting down across 删除 on the way to the submenu
+        self.rest()
+        self.assertIsNotNone(sub.window)
+        self.assertEqual(menu.active, 5)
+        move(sub, 0)
+        self.assertEqual((sub.active, menu.active), (0, 3))  # 更多 is lit while the pointer is in its submenu
+        move(menu, 3)  # back across 更多 and on, without stopping
+        move(menu, 1)
+        self.rest()
+        self.assertIsNotNone(sub.window)
+        self.assertEqual((sub.active, menu.active), (-1, 1))
+        move(menu, 3)
+        self.rest()
+        self.assertIsNone(sub.window)
+        self.assertIsNotNone(menu.window)
+        self.rest()
+        self.assertIsNone(sub.window)  # and it stays closed while the pointer stays
+        # A press on the row opens the submenu at once, and the stay that was being timed leaves it open.
+        move(menu, 1)
+        move(menu, 3)
+        menu.pointer("release", at(menu, 3))
+        self.assertIsNotNone(sub.window)
+        self.rest()
+        self.assertIsNotNone(sub.window)
+        menu.pointer("release", at(sub, 0))
+        self.assertEqual(self.done, ["里面"])
+        self.assertIsNone(menu.window)
+
 
 class Dialogs(unittest.TestCase):
     def setUp(self):

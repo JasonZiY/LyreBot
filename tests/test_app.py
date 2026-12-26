@@ -1956,6 +1956,33 @@ class Folders(unittest.TestCase):
         self.assertEqual(app.selected(), second)
         app.worker = None
 
+    def test_a_song_found_by_searching_stands_in_the_middle_of_the_list(self):
+        """A song found by its name is brought to the middle of the view, clear of the edges where the
+        lines sink into the paper, wherever it was; one near an end of the list comes as near the middle
+        as the list scrolls."""
+        from unittest import mock
+        from lyrebot.app import App
+        self.write_scores(*[f"曲{index:02d}.txt" for index in range(60)], "乐曲/尾声.txt")
+        app = App(self.window(), self.scores, self.midi)
+        browser = app.browser
+        row, view = browser.row, 15 * browser.row
+
+        def find(name):
+            """Where the top of the view is once ``name`` is found, and where the song's line is from it."""
+            app.search_entry.delete(0, "end")
+            app.search_entry.insert(0, name)
+            app.search()
+            self.assertEqual(app.selected().stem, name)
+            top = browser.canvasy(0)
+            return top, browser.cell_of(app.selected()).box[1] - top
+        with mock.patch.object(browser, "winfo_height", return_value=view):
+            self.assertEqual(find("曲30"), (23 * row, 7 * row))  # seven lines over it and seven under
+            self.assertEqual(find("曲33"), (26 * row, 7 * row))  # in sight already, and brought to the middle too
+            self.assertEqual(find("曲02"), (0, 2 * row))  # the list does not scroll past its top
+            top, line = find("尾声")  # the last line of the list, in 乐曲, which opens for it
+            self.assertLessEqual(abs(top - (browser.extent - view)), row / 2)  # nor past its foot
+            self.assertGreater(line, 7 * row)
+
     def right_click(self, app, cell=None):
         from unittest import mock
 
@@ -2265,7 +2292,34 @@ class Folders(unittest.TestCase):
         self.assertIsNone(app.selected())
         self.assertEqual(app.title_label.cget("text"), "选择乐曲")
         self.assertIn("已把「在」移到回收站", app.status_label.cget("text"))
-        self.assertEqual(app.browser.yview()[0], 0.0)
+
+    def test_deleting_a_song_leaves_the_list_where_it_is(self):
+        """What lies under the song moves up a line and the list itself does not scroll: not for a song
+        that was out of sight, and not when the last unfiled song goes and nothing is chosen after it."""
+        from unittest import mock
+        from lyrebot.app import App
+        self.write_scores(*[f"曲{index:02d}.txt" for index in range(40)], "OST/蒙德/风息.txt")
+        app = App(self.window(), self.scores, self.midi)
+        browser, loose = app.browser, list(app.library.unfiled)
+        self.assertEqual([path.stem for path in loose[:2]], ["曲00", "曲01"])
+        with mock.patch.object(browser, "winfo_height", return_value=10 * browser.row), \
+                mock.patch("lyrebot.app.dialogs.confirm", return_value=True), \
+                mock.patch("lyrebot.app.to_recycle_bin", side_effect=lambda path: path.unlink()):
+            browser.yview_scroll(12, "units")
+            top = browser.canvasy(0)
+            self.assertEqual(top, 12 * browser.row)
+            app.select(loose[15], reveal=False)
+            app.delete()
+            self.assertEqual((app.selected(), browser.canvasy(0)), (loose[16], top))
+            app.select(loose[38], reveal=False)  # far below what is in sight
+            app.delete()
+            self.assertEqual((app.selected(), browser.canvasy(0)), (loose[39], top))
+            browser.yview_scroll(16, "units")
+            top = browser.canvasy(0)
+            app.delete()  # the last of the unfiled songs
+            self.assertIsNone(app.selected())
+            self.assertEqual(browser.canvasy(0), top)
+            self.assertGreater(top, 0)
 
 
 class Launcher(unittest.TestCase):

@@ -818,8 +818,10 @@ class SongBrowser(ScrollingPage, tk.Canvas):
     def visible_songs(self) -> list[Path]:
         return [cell.path for cell in self.cells if cell.path is not None]
 
-    def choose(self, path: Path | None, reveal: bool = True) -> None:
-        """Select ``path``; with ``reveal``, open what it is in and scroll to it."""
+    def choose(self, path: Path | None, reveal: bool = True, middle: bool = False) -> None:
+        """Select ``path``; with ``reveal``, open what it is in and scroll to it: just far enough to bring
+        it into sight, or with ``middle`` until it stands in the middle of the view, clear of the edges
+        where the lines sink into the paper (near an end of the list, as near the middle as the list goes)."""
         self.chosen = path
         if reveal and path is not None and self.library is not None:
             region = self.library.region_of(path)
@@ -834,10 +836,18 @@ class SongBrowser(ScrollingPage, tk.Canvas):
         if cell is not None and self.total:
             view = self.winfo_height()
             top = self.canvasy(0)
-            if cell.box[1] < top:
+            if middle:
+                self.hold((cell.box[1] + cell.box[3] - view) / 2)
+            elif cell.box[1] < top:
                 self.yview_moveto(cell.box[1] / self.total)
             elif cell.box[3] > top + view:
                 self.yview_moveto(max(cell.box[3] - view, 0) / self.total)
+
+    def hold(self, top: float) -> None:
+        """Scroll until the list's line ``top`` is at the top of the view, or as near to that as the list
+        goes: never past either of its ends."""
+        room = max(self.extent - self.winfo_height(), 0)
+        self.yview_moveto(min(max(top, 0), room) / self.extent if self.extent else 0.0)
 
     def cell_at(self, event: tk.Event) -> Cell | None:
         x, y = self.canvasx(event.x), self.canvasy(event.y)
@@ -1397,14 +1407,16 @@ class App:
         chosen = self.browser.chosen
         return chosen if chosen in self.songs else None
 
-    def select(self, path: Path, reveal: bool = True) -> None:
+    def select(self, path: Path, reveal: bool = True, middle: bool = False) -> None:
         if path not in self.songs:
             return
-        self.browser.choose(path, reveal)
+        self.browser.choose(path, reveal, middle)
         self.show_selected()
 
     def search(self) -> None:
-        """Go to the first song whose name holds what was typed; searching again for it goes to the next."""
+        """Go to the first song whose name holds what was typed; searching again for it goes to the next.
+        The song found is brought to the middle of the list, where it cannot be among the lines sinking
+        into the paper at the list's edges."""
         if self.worker:
             return
         query = self.search_entry.get().strip()
@@ -1417,7 +1429,7 @@ class App:
         if found is None:
             self.say(f"没有名字里有「{query}」的曲子")
             return
-        self.select(found)
+        self.select(found, middle=True)
         matches = [path for path in self.songs if query.casefold() in path.stem.casefold()]
         self.say(f"「{query}」第 {matches.index(found) + 1} 首，共 {len(matches)} 首，再按回车看下一首"
                  if len(matches) > 1 else f"「{query}」只有这一首")
@@ -1585,11 +1597,12 @@ class App:
             return
         index = self.songs.index(score) if score in self.songs else 0
         rest = [path for path in self.songs if path != score]
-        # The last of the unfiled songs has no next song of its own: the list goes back to how it
-        # opens, nothing chosen, rather than on into OST.
+        # The last of the unfiled songs has no next song of its own: nothing is chosen after it, as
+        # when LyreBot opens, rather than the first song of OST.
         unfiled = self.library.unfiled if self.library else ()
         if unfiled and score == unfiled[-1]:
             rest = []
+        top = self.browser.canvasy(0)  # the list stays where it is: only what is under the song moves up
         # The score goes last: left without its MIDI file and recording it stays as it is,
         # but they, left without it, would make it again.
         for path in reversed(files):
@@ -1608,11 +1621,11 @@ class App:
             after = rest[min(index, len(rest) - 1)]
             self.notice = (after, done)
             self.select(after)
-        elif self.songs:  # as it opens: nothing chosen, the list at its top
+        elif self.songs:
             self.browser.choose(None)
-            self.browser.yview_moveto(0)
             self.show_selected()
             self.say(done)
+        self.browser.hold(top)
 
     def export_jianpu(self) -> Path | None:
         """Write the selected score as 简谱 into the jianpu_output folder and open it."""

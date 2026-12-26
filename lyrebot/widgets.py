@@ -315,6 +315,8 @@ class Choice(PillButton):
 class PopupMenu:
     """A menu drawn in LyreBot's style: paper, a gold edge, a quiet hover, a gold or orange mark per item."""
 
+    REST = 160  # ms the pointer rests on a submenu's row before the submenu opens, or closes again
+
     def __init__(self, master: tk.Misc, theme: Theme):
         self.master, self.theme = master, theme
         self.items: list[dict] = []
@@ -322,7 +324,9 @@ class PopupMenu:
         self.canvas: tk.Canvas | None = None
         self.parent: PopupMenu | None = None
         self.child: PopupMenu | None = None
-        self.active = -1
+        self.active = -1  # the row that is lit
+        self.pointed = -1  # the row the pointer is on; -1 while it is on none of this menu's
+        self.resting: object | None = None  # the stay on a submenu's row that is being timed
         self.rows: list[tuple[int, int]] = []
         self.posted_at = 0.0
         self.moved = False
@@ -481,7 +485,7 @@ class PopupMenu:
                    left_instead=left_instead, bottom_instead=bottom_instead)
         window.geometry(geometry(x, y, width, height))
         self.own_edge = not round_corners(window, border=GOLD)
-        self.active = -1
+        self.active, self.pointed, self.resting = -1, -1, None
         self.redraw()
         window.deiconify()
         window.lift()
@@ -539,23 +543,64 @@ class PopupMenu:
         target = next((menu for menu in reversed(menus) if menu.contains(event.x_root, event.y_root)), None)
         if kind == "motion":
             self.moved = self.moved or time.monotonic() - self.posted_at > 0.15
-            if target is not None:
-                target.hover(target.item_at(event.y_root))
+            for menu in menus:
+                if menu is target:
+                    menu.hover(menu.item_at(event.y_root))
+                else:
+                    menu.leave(target is not None)
         elif kind == "press" and target is None:
             self.close()
         elif kind == "release" and target is not None and (self.moved or time.monotonic() - self.posted_at > 0.4):
             target.choose(target.item_at(event.y_root))
         return "break"
 
+    def opens(self, index: int) -> bool:
+        """Whether row ``index`` is one a submenu can be opened from."""
+        return 0 <= index and self.items[index]["type"] == "cascade" and self.items[index]["state"] != "disabled"
+
+    def held(self) -> int | None:
+        """The row whose submenu is open, if one is."""
+        if self.child is None or self.child.window is None:
+            return None
+        return next((index for index, item in enumerate(self.items) if item.get("menu") is self.child), None)
+
+    def light(self, index: int) -> None:
+        if index != self.active:
+            self.active = index
+            self.redraw()
+
     def hover(self, index: int) -> None:
-        if index == self.active:
+        """The pointer has come onto row ``index`` (-1: the menu's edge).
+
+        Resting on a submenu's row opens the submenu, and from then on it stays: the way into it may cut
+        across the rows next to its own, which used to close it under the pointer.  It closes when the
+        pointer comes back and rests on its row again (or an item is chosen, or the menu closes)."""
+        if index == self.pointed:
             return
-        self.active = index
-        self.redraw()
-        if self.child and (index < 0 or self.items[index].get("menu") is not self.child):
-            self.child.unpost()
-        if 0 <= index and self.items[index]["type"] == "cascade" and self.items[index]["state"] != "disabled":
-            self.jobs.append(self.window.after(160, lambda: self.active == index and self.open_child(index)))
+        self.pointed, self.resting = index, None
+        held = self.held()
+        self.light(held if index < 0 and held is not None else index)
+        if self.opens(index):
+            self.resting = stay = object()  # coming onto the row again is another stay, timed by itself
+            self.jobs.append(self.window.after(self.REST, lambda: self.resting is stay and self.turn(index)))
+
+    def leave(self, to_another: bool) -> None:
+        """The pointer is on none of this menu's rows: on another menu of the chain (``to_another``) or off
+        them all.  The row an open submenu hangs from stays lit while the pointer is away."""
+        self.pointed, self.resting = -1, None
+        held = self.held()
+        if held is not None:
+            self.light(held)
+        elif to_another:
+            self.light(-1)
+
+    def turn(self, index: int) -> None:
+        """What resting on a submenu's row does: open the submenu, or close it if it is the one open."""
+        menu = self.items[index]["menu"]
+        if self.child is menu and menu.window:
+            menu.unpost()
+        else:
+            self.open_child(index)
 
     def choose(self, index: int) -> None:
         if index < 0:
@@ -564,6 +609,7 @@ class PopupMenu:
         if item["state"] == "disabled" or item["type"] == "separator":
             return
         if item["type"] == "cascade":
+            self.resting = None  # a press opens it at once: the stay being timed must not close it again
             self.open_child(index)
             return
         self.top().close()
@@ -609,7 +655,9 @@ class PopupMenu:
             index = live[0] if step > 0 else live[-1]
         else:
             index = live[(live.index(self.active) + step) % len(live)]
-        self.hover(index)
+        self.light(index)
+        if self.opens(index):  # reached with the keys, a submenu's row opens it after a moment
+            self.jobs.append(self.window.after(self.REST, lambda: self.active == index and self.open_child(index)))
 
     def watch(self) -> None:
         """Close when LyreBot itself loses the focus, as when another program is clicked."""
@@ -641,7 +689,7 @@ class PopupMenu:
             pass
         self.window.destroy()
         self.window = self.canvas = None
-        self.active = -1
+        self.active, self.pointed, self.resting = -1, -1, None
         parent, self.parent = self.parent, None
         if parent is not None:
             parent.child = None
