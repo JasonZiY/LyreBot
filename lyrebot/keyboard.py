@@ -16,7 +16,7 @@ SCAN_CODES = {
     "z": 0x2C, "x": 0x2D, "c": 0x2E, "v": 0x2F, "b": 0x30, "n": 0x31, "m": 0x32,
 }
 STOP_KEY = 0x77  # F8
-START_KEY = 0x76  # F7
+START_KEY = 0x78  # F9
 KEYEVENTF_KEYUP = 0x0002
 KEYEVENTF_SCANCODE = 0x0008
 
@@ -120,7 +120,7 @@ def _held(virtual_key: int) -> bool:
 
 
 def start_pressed() -> bool:
-    """Whether F7 is held down now, whichever window has the focus; never on other systems."""
+    """Whether F9 is held down now, whichever window has the focus; never on other systems."""
     return _held(START_KEY)
 
 

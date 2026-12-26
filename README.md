@@ -16,12 +16,12 @@
 
 1. 双击 `LyreBot.vbs` 启动。LyreBot 会请求管理员权限，点「是」：游戏以管理员身份运行，LyreBot 也要这样，按键才送得进游戏。启动不了时，改为右键 `Start LyreBot.cmd`，选择「以管理员身份运行」，窗口里会显示报错。
 2. 在列表里点一下曲名，选中这首曲子。
-3. 双击曲名或点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle">，然后在 2 秒内切到游戏并打开琴，倒数结束时在前台的窗口就是演奏对象。也可以先在游戏里打开琴，再按 <kbd>F7</kbd>，立刻开始。
+3. 双击曲名或点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle">，然后在 2 秒内切到游戏并打开琴，倒数结束时在前台的窗口就是演奏对象。也可以先在游戏里打开琴，再按 <kbd>F9</kbd>，立刻开始。
 4. 按 <kbd>F8</kbd> 或切换到别的窗口，演奏就会停止。
 
-游戏里没有反应时，可以试着把输入法切成英文。只要 LyreBot 开着，<kbd>F7</kbd> 在哪个窗口里按都算，所以别在打字的窗口里按。标题栏右上角那本打开的书 <img src="assets/readme/book.png" alt="快速开始" height="22" align="absmiddle"> 是「快速开始」，用六步小图把这些再讲一遍；把鼠标停在任何按钮上，都会显示它的用途。
+游戏里没有反应时，可以试着把输入法切成英文。只要 LyreBot 开着，<kbd>F9</kbd> 在哪个窗口里按都算，所以别在打字的窗口里按。标题栏右上角那本打开的书 <img src="assets/readme/book.png" alt="快速开始" height="22" align="absmiddle"> 是「快速开始」，用六步小图把这些再讲一遍；把鼠标停在任何按钮上，都会显示它的用途。
 
-停下的曲子会记下停在第几小节，再点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 或按 <kbd>F7</kbd>，就从那一小节接着弹。<img src="assets/readme/restart.png" alt="↺" height="22" align="absmiddle"> 从头弹，<img src="assets/readme/next.png" alt="⏭" height="22" align="absmiddle"> 弹下一首；点一下或拖动进度条，则从选中的那一小节开始。
+停下的曲子会记下停在第几小节，再点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 或按 <kbd>F9</kbd>，就从那一小节接着弹。<img src="assets/readme/restart.png" alt="↺" height="22" align="absmiddle"> 从头弹，<img src="assets/readme/next.png" alt="⏭" height="22" align="absmiddle"> 弹下一首；点一下或拖动进度条，则从选中的那一小节开始。
 
 「速度」按比例加快或放慢整首曲子，可选 80% 到 200%，也可以点「自定义…」填 25% 到 300% 之间的数值。
 

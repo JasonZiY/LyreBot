@@ -64,10 +64,10 @@ NO_TOOLS = ("录音编配要用到 audio.cpp 和 MuScriptor 模型，LyreBot 没
             "把它们放进 LyreBot 文件夹里的 tools 文件夹，或与 LyreBot 文件夹并排的 LyreBot-tools 文件夹。"
             "下载地址和放法见 docs 文件夹里的「从录音生成曲谱-安装说明」。")
 ICON = PROJECT / "assets" / "lyrebot.ico"
-COUNTDOWN = 2.0  # seconds to switch to the game after starting a song from the window; F7 needs none
-HOTKEY_POLL = 30  # milliseconds between looks at F7
-READY = "请切换到游戏窗口，按 F7 立刻开始"  # under the bar once a song is chosen
-GO_ON = "点 ▶ 或按 F7 从该小节继续"  # once it was stopped part way: the bar counter shows which bar
+COUNTDOWN = 2.0  # seconds to switch to the game after starting a song from the window; F9 needs none
+HOTKEY_POLL = 30  # milliseconds between looks at F9
+READY = "请切换到游戏窗口，按 F9 立刻开始"  # under the bar once a song is chosen
+GO_ON = "点 ▶ 或按 F9 从该小节继续"  # once it was stopped part way: the bar counter shows which bar
 LET_GO = "松开后从该小节开始"  # while the knob is dragged: the bar counter shows which bar
 # The 简谱 page, behind the ribbon: a song is heard there on the computer, from ▶ or from a note clicked.
 HEARING = "正在试听 · 点 ■ 或按 F8 停止，点别的音从那里接着听"
@@ -191,7 +191,7 @@ def to_recycle_bin(path: Path) -> None:
 class Shuffle:
     """随机演奏 in rounds: every song of a playlist once, in a random order, before any of them again.
 
-    A round lasts across stops, F7, ⏭ and songs chosen by hand: whatever plays in 随机演奏 is
+    A round lasts across stops, F9, ⏭ and songs chosen by hand: whatever plays in 随机演奏 is
     taken out of what is left of its round.  OST and 乐曲 each have their own round, as the
     songs played are kept by path and each playlist only looks at its own.  A song
     added to the playlist joins the round under way; a new round never starts with the song
@@ -928,7 +928,7 @@ class App:
         self.dragging: tuple[Path, Score] | None = None  # the song whose progress knob is held
         self.drag_bar = 0  # the bar (from 0) the held knob is at
         self.bar_starts: list[float] = []  # of the song playing, in seconds
-        self.start_held = False  # F7, at the last look
+        self.start_held = False  # F9, at the last look
         self.menu_folder = scores_dir
         self.told_empty = False
         # A note such as "just arranged" kept in front of a song's details while it stays selected:
@@ -1095,7 +1095,7 @@ class App:
         # (the game loses focus), and a live button would start it again on release.
         self.next_button = IconButton(controls, self.next_images, self.play_next, "下一首", theme)
         self.next_button.pack(side="right")
-        self.button = IconButton(controls, self.play_images, self.start, "播放（F7 立刻开始）", theme)
+        self.button = IconButton(controls, self.play_images, self.start, "播放（F9 立刻开始）", theme)
         self.button.pack(side="right", padx=(0, px(6)))
         self.restart_button = IconButton(controls, self.restart_images, self.restart, "从头开始", theme)
         self.restart_button.pack(side="right", padx=(0, px(6)))  # as far from ▶ as ⏭, on the other side
@@ -1229,7 +1229,7 @@ class App:
             write_place((box.left, box.top), self.dpi)
 
     def watch_start_key(self) -> None:
-        """F7 plays the chosen song at once, in whatever window is in front, as ▶ would."""
+        """F9 plays the chosen song at once, in whatever window is in front, as ▶ would."""
         if self.closing:
             return
         held = start_pressed()
@@ -1890,9 +1890,9 @@ class App:
         path = path or self.selected()
         if path is None:
             return
-        if self.where == "text":  # (F7 pressed while writing): nothing plays
+        if self.where == "text":  # (F9 pressed while writing): nothing plays
             return
-        if self.leaf:  # (F7 pressed in the game): the songs' page shows what plays
+        if self.leaf:  # (F9 pressed in the game): the songs' page shows what plays
             self.show_songs()
         self.cache.pop(path, None)  # always play the file as it is now
         score = self.read(path)
@@ -2142,7 +2142,7 @@ class App:
             title, pid = foreground_title_and_pid(target)
             if not target or pid == os.getpid():
                 post(("status", "倒计时结束时前台还是 LyreBot，没有演奏" if countdown
-                      else "按 F7 时前台是 LyreBot，没有演奏"))
+                      else "按 F9 时前台是 LyreBot，没有演奏"))
                 return
             while True:
                 post(("song", (path, timeline.duration)))

@@ -599,7 +599,7 @@ class Folders(unittest.TestCase):
         self.assertEqual(app.selected(), one)
         self.assertEqual(app.title_label.cget("text"), "一")
         self.assertTrue(app.button.enabled)
-        self.assertEqual(app.status_label.cget("text"), "请切换到游戏窗口，按 F7 立刻开始")  # no BPM or tempo changes
+        self.assertEqual(app.status_label.cget("text"), "请切换到游戏窗口，按 F9 立刻开始")  # no BPM or tempo changes
         with mock.patch.object(app.browser, "on_play") as play:
             self.click(app, self.cell(app, "song", "二"), double=True)
         play.assert_called_once_with()
@@ -662,7 +662,7 @@ class Folders(unittest.TestCase):
         for seed in range(10):
             app.shuffle = Shuffle(random.Random(seed))
             played = []
-            # Chosen by hand and played through, the next one stopped part way; then F7 goes on with it.
+            # Chosen by hand and played through, the next one stopped part way; then F9 goes on with it.
             for path, results in ((chosen, ["done", "stopped"]), (None, ["done", "done", "stopped"])):
                 path = path or played[-1]
                 results = iter(results)
@@ -716,11 +716,11 @@ class Folders(unittest.TestCase):
         app.select(path)
         self.stopped_at(app, path, 5.5)  # in the second bar, which starts at 4 s
         self.assertEqual(app.resume, (path, 1))
-        self.assertEqual(app.status_label.cget("text"), "已停止 · 点 ▶ 或按 F7 从该小节继续")
+        self.assertEqual(app.status_label.cget("text"), "已停止 · 点 ▶ 或按 F9 从该小节继续")
         self.assertEqual(app.bar_label.cget("text"), "2|3")
         self.assertAlmostEqual(app.fraction, 4 / 12)
         app.show_selected()  # the list redrawn: still remembered
-        self.assertEqual(app.status_label.cget("text"), "点 ▶ 或按 F7 从该小节继续")
+        self.assertEqual(app.status_label.cget("text"), "点 ▶ 或按 F9 从该小节继续")
         self.assertEqual(self.started(app), (path, 4.0, None))  # ▶ goes on, after the countdown
         self.assertIsNone(app.resume)  # and then it is used up
 
@@ -1373,7 +1373,7 @@ class Folders(unittest.TestCase):
         self.leaf(app, other)  # another song: from the top
         self.assertEqual(view.canvasy(0), 0)
 
-    def test_while_writing_f7_plays_nothing_and_the_mark_at_the_start_is_kept(self):
+    def test_while_writing_f9_plays_nothing_and_the_mark_at_the_start_is_kept(self):
         from unittest import mock
         from lyrebot.app import App
         path, _ = self.three_bars()
@@ -1545,7 +1545,7 @@ class Folders(unittest.TestCase):
         app.auditioning, app.worker = False, None
         self.leaf(app, path)
         app.quiet_until = 0
-        with mock.patch.object(app, "run") as run:  # F7 in the game, say
+        with mock.patch.object(app, "run") as run:  # F9 in the game, say
             app.start(countdown=0)
             app.worker.join(5)
         app.worker = None
@@ -1788,7 +1788,7 @@ class Folders(unittest.TestCase):
         app.set_playing(False)
         self.assertTrue(app.restart_button.enabled)
 
-    def test_f7_plays_at_once_as_play_would(self):
+    def test_f9_plays_at_once_as_play_would(self):
         from unittest import mock
         from lyrebot.app import App
         path, _ = self.three_bars()
@@ -1811,7 +1811,7 @@ class Folders(unittest.TestCase):
         start.assert_not_called()  # not while something plays
         app.worker = None
 
-    def test_f7_in_lyrebot_itself_plays_nothing(self):
+    def test_f9_in_lyrebot_itself_plays_nothing(self):
         from unittest import mock
         from lyrebot.app import App
         path, _ = self.three_bars()
@@ -1821,7 +1821,7 @@ class Folders(unittest.TestCase):
             app.run(path, mock.Mock(duration=12.0), 0.0, 1.0, SINGLE, [], 0.0)
         play.assert_not_called()
         app.poll()
-        self.assertEqual(app.status_label.cget("text"), "按 F7 时前台是 LyreBot，没有演奏")
+        self.assertEqual(app.status_label.cget("text"), "按 F9 时前台是 LyreBot，没有演奏")
 
     def test_repeat_plays_the_same_song_again(self):
         from unittest import mock

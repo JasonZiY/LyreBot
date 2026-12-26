@@ -13,7 +13,7 @@ from .theme import GOLD, GOLD_SOFT, HAIR, INK, MUTED, ORANGE, PAPER, Theme
 TITLE = "快速开始"
 STEPS = (
     ("选一首曲子", "在列表里点一下曲名。"),
-    ("开始弹", "进游戏、打开琴，按 F7 就开始弹。"),
+    ("开始弹", "进游戏、打开琴，按 F9 就开始弹。"),
     ("停下", "随时按 F8。"),
     ("先听一遍", "点右上角的橙色书签，翻到简谱，再点 ▶ 或任意一个音。"),
     ("改曲谱", "在简谱页点绿色书签，直接改原文。"),
@@ -63,8 +63,8 @@ def fill(frame: tk.Frame, theme: Theme, pictures: dict[str, tk.PhotoImage]) -> N
                     canvas.create_rectangle(x, top, x + px(2), top + px(15), fill=ORANGE, outline="")
                 canvas.create_text(x + px(8), top + px(8), text=name, font=fonts.small, fill=INK if chosen else MUTED,
                                    anchor="w")
-        elif step == 1:  # F7, or ▶ and two seconds to get into the game
-            x = keycap(canvas, x, y, "F7") + px(10)
+        elif step == 1:  # F9, or ▶ and two seconds to get into the game
+            x = keycap(canvas, x, y, "F9") + px(10)
             x = words(canvas, x, y, "或") + px(10)
             canvas.create_image(x, y, image=pictures["play"], anchor="w")
             words(canvas, x + pictures["play"].width() + px(8), y, "2 秒内切进游戏")
