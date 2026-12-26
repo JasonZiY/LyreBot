@@ -465,7 +465,7 @@ def stated_fit(score: Path) -> int | None:
 
 
 def fit_words(percent: int) -> str:
-    """A score's match with its source, as the line under the bar says it."""
+    """A score's match with its source, as the line under the bar says it of one just arranged."""
     mark = fit_grade(percent)
     if mark == UNFIT:
         return f"和原曲只吻合 {percent}%，不太适合用诗琴弹"
@@ -1496,12 +1496,7 @@ class App:
                 self.set_fraction(bar_seconds(score, bar, 1.0) / score.duration_seconds)
             self.say(GO_ON)
             return
-        if self.notice:
-            self.say(self.notice[1])
-        elif self.fit_mark(path) in (DOUBTFUL, UNFIT):  # worth knowing before it is played
-            self.say(fit_words(self.fits[path]))
-        else:
-            self.say(READY)
+        self.say(self.notice[1] if self.notice else READY)
 
     def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)

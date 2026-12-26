@@ -2129,8 +2129,8 @@ class Folders(unittest.TestCase):
 
     def test_a_score_far_from_what_it_was_arranged_from_steps_back_in_the_list(self):
         """An arranged score's header says how much of its source it still plays.  One that plays little
-        of it has its name written lighter, and choosing it says why."""
-        from lyrebot.app import App, READY, fit_words, stated_fit, with_fit
+        of it has its name written lighter; choosing it says what choosing any score does."""
+        from lyrebot.app import App, READY, stated_fit, with_fit
         from lyrebot.fit import Fit, line
         from lyrebot.theme import INK, MUTED
         head = ("# 由 MIDI 自动编配：{0}.mid\n# 原曲的音阶相当于 C 大调 / A 小调（没有升降号），不用移调，"
@@ -2154,9 +2154,7 @@ class Folders(unittest.TestCase):
         for name in shares:
             app.select(self.scores / f"{name}.txt")
             said[name] = app.status_label.cget("text")
-        self.assertEqual(said, {"好的": READY, "旧的": READY, "悬的": "和原曲吻合 82%，有些地方可能走样",
-                                "差的": "和原曲只吻合 77%，不太适合用诗琴弹"})
-        self.assertEqual(said["差的"], fit_words(77))
+        self.assertEqual(said, dict.fromkeys(shares, READY))
         better = self.scores / "差的.txt"
         better.write_text(head.format("差的", line(Fit(0.9)) + "\n"), encoding="utf-8")  # arranged again, say
         os.utime(better, (time.time() + 5, time.time() + 5))
