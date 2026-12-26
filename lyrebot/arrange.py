@@ -42,7 +42,7 @@ import sys
 from typing import Callable, Iterable
 
 from .beats import FASTEST, SLOWEST, Timing, find_beats, onset_times
-from .fit import Fit, line as fit_line, measure
+from .fit import LINE as FIT_LINE, Fit, line as fit_line, measure
 from .midi import DEFAULT_TEMPO, MidiError, MidiFile, load_midi
 from .score import ScoreError, is_rest_bar, parse_score
 from .timeline import compile_timeline
@@ -1187,6 +1187,8 @@ def _header(title: str, parts: list[Part], keys: list[tuple[int, int, KeyRegion]
 _MOVED = re.compile(r"(升|降) (\d+) 个半音")
 _KEY_BARS = re.compile(r"# 第 (\d+)[–-](\d+) 小节相当于")
 _REWRITTEN = tuple(f"第 2 声部是{ACCOMPANIMENTS[way]}" for way in ("chords", "bass"))
+_KEYS_STATED = ("# 原曲的音阶相当于", "# 原曲中途转调")
+_ROLES = re.compile(r"(?:旋律|伴奏)：第 ([\d、]+) 部分")
 
 
 def _head(text: str) -> list[str]:
@@ -1278,17 +1280,39 @@ def fit_of(text: str, midi: MidiFile, parts: Iterable[int] | None = None) -> Fit
     return measure(sounding(midi, parts), *played) if played else None
 
 
+def state_fit(text: str, found: Fit) -> str:
+    """``text`` with its match stated in its header, in place of what the header said of it before:
+    after the line of the key and those of the keys a song passes through, or where the header ends
+    when it names no key."""
+    head = len(_head(text))
+    lines = [line for index, line in enumerate(text.split("\n")) if index >= head or not line.startswith(FIT_LINE)]
+    head = min(head, len(lines))
+    at = next((index + 1 for index in range(head) if lines[index].startswith(_KEYS_STATED)), head)
+    while at < head and _KEY_BARS.match(lines[at]):
+        at += 1
+    lines.insert(at, fit_line(found))
+    return "\n".join(lines)
+
+
+def arranged_parts(text: str) -> list[int] | None:
+    """The numbers of the parts a score's header says it plays (旋律 and 伴奏), None if it names none."""
+    found = [int(number) for line in _head(text) for numbers in _ROLES.findall(line)
+             for number in numbers.split("、")]
+    return found or None
+
+
+def judged_again(text: str, midi: MidiFile) -> tuple[str, Fit] | None:
+    """An arranged score measured as it is now against the file it was arranged from: the score with
+    the match stated in its header, and the match.  None when the two cannot be compared (``fit_of``).
+    A score arranged before scores said so gets its line this way, without being arranged again."""
+    found = fit_of(text, midi, arranged_parts(text))
+    return (state_fit(text, found), found) if found else None
+
+
 def _judged(midi: MidiFile, result: Arrangement) -> Arrangement:
     """``result`` with its match with the file measured, and stated in its header after the keys."""
     found = fit_of(result.text, midi, [part.number for part in result.parts if part.role in ("旋律", "伴奏")])
-    if found is None:
-        return result
-    lines = result.text.split("\n")
-    at = 2
-    while at < len(lines) and _KEY_BARS.match(lines[at]):
-        at += 1
-    lines.insert(at, fit_line(found))
-    return replace(result, text="\n".join(lines), fit=found)
+    return replace(result, text=state_fit(result.text, found), fit=found) if found else result
 
 
 # --- The whole arrangement --------------------------------------------------

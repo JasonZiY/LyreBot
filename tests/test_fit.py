@@ -1,7 +1,7 @@
 import unittest
 
 from lyrebot import fit
-from lyrebot.arrange import arrange, fit_of, header_shifts
+from lyrebot.arrange import arrange, arranged_parts, fit_of, header_shifts, judged_again, state_fit
 from lyrebot.fit import DOUBTFUL, FINE, UNFIT, Fit, measure
 from lyrebot.midi import parse_midi
 
@@ -167,6 +167,33 @@ class Arranged(unittest.TestCase):
         self.assertIsNone(header_shifts("speed=90\na-s-d-f-\n", 1))
         self.assertIsNone(fit_of("speed=90\na-s-d-f-\n", midi))
         self.assertIsNone(fit_of("# 由 MIDI 自动编配：曲子.mid\n这一行读不懂\n", midi))
+
+    def test_a_score_arranged_before_gets_its_line_without_being_arranged_again(self):
+        melody = [(beat, beat + 1, pitch) for beat, pitch in enumerate(TUNE)]
+        noise = [(beat, beat + 1, 61 + beat % 5 * 2) for beat in range(16)]
+        midi = parse_midi(song((0, melody), (1, noise)))
+        result = arrange(midi, melody=[1], drop=[2])
+        self.assertEqual(arranged_parts(result.text), [1])  # (the part left out is not its source)
+        old = "\n".join(line for line in result.text.split("\n") if "吻合度" not in line)
+        self.assertNotEqual(old, result.text)
+        text, found = judged_again(old, midi)
+        self.assertEqual((text, found), (result.text, result.fit))  # as arranging it now would state it
+        self.assertEqual(judged_again(text, midi)[0], text)  # and once is enough
+        stale = text.replace(fit.line(found), "# 和原曲的吻合度 12%：不少地方弹不出原样，不太适合用诗琴弹")
+        self.assertEqual(judged_again(stale, midi)[0], text)  # what it said before is replaced
+        self.assertIsNone(judged_again("speed=90\na-s-d-f-\n", midi))  # written by hand: nothing to compare
+
+    def test_the_line_goes_after_the_keys_or_where_the_header_ends(self):
+        found = Fit(0.9)
+        two = "# 由 MIDI 自动编配：曲子.mid\n# 原曲中途转调，各段分别移调，99% 的音落在白键上\n" \
+              "# 第 1–8 小节相当于 G 大调\n# 第 9–16 小节相当于 B♭ 大调\n# 旋律：第 1 部分\nspeed=90\na-s-\n"
+        self.assertEqual(state_fit(two, found).split("\n")[4], "# 和原曲的吻合度 90%")
+        bare = "# 由 MIDI 自动编配：曲子.mid\n# 手写的说明\nspeed=90\na-s-  # 和原曲的吻合度 1%\n"
+        self.assertEqual(state_fit(bare, found).split("\n")[2:4], ["# 和原曲的吻合度 90%", "speed=90"])
+        self.assertIn("a-s-  # 和原曲的吻合度 1%", state_fit(bare, found))  # (a remark on a bar is left alone)
+        self.assertEqual(state_fit("a-s-\n", found), "# 和原曲的吻合度 90%\na-s-\n")
+        self.assertIsNone(arranged_parts(bare))
+        self.assertEqual(arranged_parts("# 旋律：第 1、3 部分；伴奏：第 2 部分；未使用：第 4、5 部分\na-\n"), [1, 3, 2])
 
     def test_only_the_parts_arranged_are_its_source(self):
         """A part left out on purpose is not held against the score."""
