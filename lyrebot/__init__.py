@@ -1,3 +1,3 @@
 """LyreBot: text scores to timed keyboard input."""
 
-__version__ = "3.34.4"
+__version__ = "3.35.0"

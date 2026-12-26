@@ -22,6 +22,10 @@ how people arrange for the lyre by hand:
    score plays the recording back short; the score that plays it back best
    is kept.  A recording's quick ornaments (mordents, grace notes), too
    fast for the beat's grid, become grace notes.
+7. Where the score keeps the file's own notes, as a recording's does,
+   measure how much of the file it still plays and say so in its header:
+   a song full of accidentals cannot be played as it is on white keys alone,
+   and it is better known before anybody listens (see ``lyrebot.fit``).
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ import sys
 from typing import Callable, Iterable
 
 from .beats import FASTEST, SLOWEST, Timing, find_beats, onset_times
+from .fit import Fit, line as fit_line, measure
 from .midi import DEFAULT_TEMPO, MidiError, MidiFile, load_midi
 from .score import ScoreError, is_rest_bar, parse_score
 from .timeline import compile_timeline
@@ -52,6 +57,7 @@ WHITE = (0, 2, 4, 5, 7, 9, 11)
 ROWS = ("zxcvbnm", "asdfghj", "qwertyu")
 KEY_OF = {LOW + 12 * row + step: ROWS[row][degree]
           for row in range(3) for degree, step in enumerate(WHITE)}
+PITCH_OF = {key: pitch for pitch, key in KEY_OF.items()}
 
 NOTE_NAMES = ("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
 TONIC_NAMES = ("C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")  # major keys, as usually signed
@@ -87,6 +93,9 @@ MIXED_VALUES = 0.1  # note values per bar mixing thirds and quarters of a beat, 
 TIDIER = 0.6  # the beat moved onto the notes is kept if it leaves at most this share of those values ...
 GIVEN_UP = 0.03  # ... and plays at most this much less of the recording in time
 SLIPPED = 0.04  # seconds by which a bar must have moved to get a speed of its own
+# How loud the notes count when a score is matched with its source (``fit_of``): the source's, the score's
+# melody, and the rest of the score.
+SOURCE_LOUD, MELODY_LOUD, OTHER_LOUD = 0.8, 1.0, 0.6
 BOTH_HANDS = 0.6  # a written melody part with fewer single-note onsets likely holds the left hand too
 DIP, DIP_NOTES, DIP_SPAN = 8, 3, Fraction(2)  # a left-hand dip in a two-handed top line: see drop_strays
 GRACE_GAP = (0.03, 0.1)  # seconds between neighbouring notes of an ornament: not struck together, yet quick ...
@@ -168,6 +177,7 @@ class Arrangement:
     chords: list[ChordSpan] = field(default_factory=list)
     timing: Timing | None = None  # set when the beat was found in the notes
     keys: list[KeyRegion] = field(default_factory=list)  # one per key, more than one when the song modulates
+    fit: Fit | None = None  # how much of the file the score still plays (see ``fit_of``)
 
 
 def note_name(pitch: int) -> str:
@@ -1172,6 +1182,115 @@ def _header(title: str, parts: list[Part], keys: list[tuple[int, int, KeyRegion]
     return lines
 
 
+# --- How much of the source is left ------------------------------------------
+
+_MOVED = re.compile(r"(升|降) (\d+) 个半音")
+_KEY_BARS = re.compile(r"# 第 (\d+)[–-](\d+) 小节相当于")
+_REWRITTEN = tuple(f"第 2 声部是{ACCOMPANIMENTS[way]}" for way in ("chords", "bass"))
+
+
+def _head(text: str) -> list[str]:
+    """The comment lines a score opens with."""
+    head = []
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#"):
+            break
+        head.append(line)
+    return head
+
+
+def header_shifts(text: str, bars: int) -> list[int] | None:
+    """The transposition of each of a score's ``bars``, read back from the header ``_header`` gave it,
+    or None when the header does not say.  Bars it does not number (added by hand) take the key before
+    them."""
+    def shift(line: str) -> int | None:
+        found = _MOVED.search(line)
+        if found:
+            return int(found.group(2)) * (1 if found.group(1) == "升" else -1)
+        return 0 if "不用移调" in line else None
+
+    whole: int | None = None
+    shifts: list[int | None] = [None] * bars
+    for line in _head(text):
+        span = _KEY_BARS.match(line)
+        if span:
+            moved = shift(line)
+            if moved is not None:
+                for bar in range(int(span.group(1)) - 1, min(bars, int(span.group(2)))):
+                    shifts[bar] = moved
+        elif whole is None and line.startswith("# 原曲的音阶相当于"):
+            whole = shift(line)
+    known = [moved for moved in shifts if moved is not None]
+    if not known:
+        return None if whole is None else [whole] * bars
+    last = known[0]
+    filled = []
+    for moved in shifts:
+        last = last if moved is None else moved
+        filled.append(last)
+    return filled
+
+
+def sounding(midi: MidiFile, parts: Iterable[int] | None = None) -> list[tuple[float, int, float]]:
+    """The file's notes as (seconds, pitch, loudness): those of the parts numbered in ``parts`` (as
+    ``split_parts`` numbers them), or of every part but the drums."""
+    clock = _Clock(midi)
+    numbers = {key: number for number, key
+               in enumerate(sorted({(note.track, note.channel) for note in midi.notes}), start=1)}
+    wanted = None if parts is None else set(parts)
+    return [(clock.seconds(Fraction(note.start, midi.ticks_per_beat)), note.pitch, SOURCE_LOUD)
+            for note in midi.notes
+            if (note.channel != DRUM_CHANNEL if wanted is None else numbers[(note.track, note.channel)] in wanted)]
+
+
+def played_back(text: str) -> tuple[list[tuple[float, int, float]], list[float], float] | None:
+    """A score's notes as (seconds, pitch, loudness) with every pitch moved back to the key of its
+    source, where its bars begin and where it ends, in seconds.  None when its header does not say how
+    it was moved: only an arranged score's does."""
+    score = parse_score(text)
+    tempo = score.tempo_map()
+    starts = [tempo.seconds(bar) for bar in score.bars]
+    shifts = header_shifts(text, len(starts))
+    if shifts is None:
+        return None
+    notes = []
+    for event in score.events:
+        at = tempo.seconds(event.start)
+        shift = shifts[max(bisect_right(starts, at + 1e-6) - 1, 0)]
+        loud = MELODY_LOUD if event.part == 0 else OTHER_LOUD
+        for strike in event.strikes:
+            notes += [(at + strike.delay_ms / 1000.0, PITCH_OF[key] - shift, loud) for key in strike.keys]
+    return notes, starts, tempo.seconds(score.total_beats)
+
+
+def fit_of(text: str, midi: MidiFile, parts: Iterable[int] | None = None) -> Fit | None:
+    """How much of ``midi`` the score arranged from it still plays (see ``lyrebot.fit``), or None when
+    the two cannot be compared.  They can when the score keeps the file's own notes, as a recording's
+    does: an accompaniment written anew, as broken chords or a bass line, is not meant to match them.
+    ``text`` may have been changed by hand since; ``parts`` are the parts of the file it was arranged
+    from, every one but the drums if not given."""
+    if any(way in line for line in _head(text) for way in _REWRITTEN):
+        return None
+    try:
+        played = played_back(text)
+    except ScoreError:
+        return None
+    return measure(sounding(midi, parts), *played) if played else None
+
+
+def _judged(midi: MidiFile, result: Arrangement) -> Arrangement:
+    """``result`` with its match with the file measured, and stated in its header after the keys."""
+    found = fit_of(result.text, midi, [part.number for part in result.parts if part.role in ("旋律", "伴奏")])
+    if found is None:
+        return result
+    lines = result.text.split("\n")
+    at = 2
+    while at < len(lines) and _KEY_BARS.match(lines[at]):
+        at += 1
+    lines.insert(at, fit_line(found))
+    return replace(result, text="\n".join(lines), fit=found)
+
+
 # --- The whole arrangement --------------------------------------------------
 
 def needs_beats(midi: MidiFile, grid: Grid) -> bool:
@@ -1226,10 +1345,10 @@ def arrange(midi: MidiFile, *, title: str = "", melody: Iterable[int] = (), drop
                     scored = _scored(_arrange(*reading, **choices), onsets)
                     if best is None or scored[0] > best[0] + CLOSER:
                         best, chosen = scored, period
-            return _on_the_notes(midi, best, chosen, meter, onsets, choices)
+            return _judged(midi, _on_the_notes(midi, best, chosen, meter, onsets, choices))
     elif meter:
         midi = replace(midi, time_signatures=((0, meter, 4),))
-    return _arrange(midi, None, **choices)
+    return _judged(midi, _arrange(midi, None, **choices))
 
 
 def beat_readings(midi: MidiFile, meter: int | None = None,
@@ -1569,6 +1688,8 @@ def main(argv: list[str] | None = None) -> int:
               f"{'按原谱的拍点' if result.exact else '已按拍子量化'}；共 {result.bars} 小节")
         if result.timing:
             print(f"   {describe_timing(result.timing)}")
+        if result.fit:
+            print(f"   {fit_line(result.fit)[2:]}")
         if result.changes:
             print(f"   {len(result.changes)} 个黑键音改到了相邻白键，曲谱里对应小节末尾有注释")
         if result.strays:

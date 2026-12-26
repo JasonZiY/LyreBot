@@ -25,6 +25,7 @@ from . import chrome, dialogs, guide, icons, quickstart
 from .arrange import ARRANGED, ArrangeError, arrange, arrange_file, save_score
 from .audition import FADING, INSTRUMENTS, PIANO, SUSTAINED, Audition, AuditionError, sustains
 from .collate import pinyin_key
+from .fit import DOUBTFUL, UNFIT, Fit, grade as fit_grade, read as read_fit
 from . import jianpu
 from .jianpu import export as export_jianpu
 from .keyboard import Keyboard, foreground_title_and_pid, start_pressed
@@ -453,6 +454,31 @@ def name_problem(name: str, scores_dir: Path, midi_dir: Path) -> str | None:
     return f"已经有叫「{name}」的曲谱或文件了，请换一个：" if taken else None
 
 
+def stated_fit(score: Path) -> int | None:
+    """How much of its source a score's header says it still plays, in percent: an arranged score's does."""
+    try:
+        with score.open(encoding="utf-8-sig", errors="replace") as text:
+            head = text.read(4096)
+    except OSError:
+        return None
+    return read_fit(head)
+
+
+def fit_words(percent: int) -> str:
+    """A score's match with its source, as the line under the bar says it."""
+    mark = fit_grade(percent)
+    if mark == UNFIT:
+        return f"和原曲只吻合 {percent}%，不太适合用诗琴弹"
+    if mark == DOUBTFUL:
+        return f"和原曲吻合 {percent}%，有些地方可能走样"
+    return f"和原曲吻合 {percent}%"
+
+
+def with_fit(done: str, found: Fit | None) -> str:
+    """``done`` (刚从 MIDI 编配好), and how well the new score matches what it was arranged from."""
+    return f"{done}，{fit_words(found.percent)}" if found else done
+
+
 def midi_for(score: Path, midi_dir: Path) -> Path | None:
     """The MIDI file a score was arranged from: the one its first line names,
     or else the one whose score would have this name."""
@@ -531,6 +557,7 @@ class SongBrowser(ScrollingPage, tk.Canvas):
         self.locked, self.on_select, self.on_play, self.on_delete = locked, on_select, on_play, on_delete
         self.library: Library | None = None
         self.bad: frozenset[Path] = frozenset()
+        self.unfit: frozenset[Path] = frozenset()  # arranged, but far from what they were arranged from
         self.chosen: Path | None = None
         self.playing: Path | None = None
         self.closed_shelves: set[str] = {SONGS}  # it opens with OST's regions in sight, each closed
@@ -581,8 +608,8 @@ class SongBrowser(ScrollingPage, tk.Canvas):
         self.itemconfigure(item, image=made[1], state="normal")
         self.grounds[color] = made
 
-    def show(self, library: Library, bad: frozenset[Path]) -> None:
-        self.library, self.bad = library, bad
+    def show(self, library: Library, bad: frozenset[Path], unfit: frozenset[Path] = frozenset()) -> None:
+        self.library, self.bad, self.unfit = library, bad, unfit
         self.lay_out()
 
     @staticmethod
@@ -666,6 +693,8 @@ class SongBrowser(ScrollingPage, tk.Canvas):
                 self.create_image(x + size / 2, middle, image=self.warning(size), tags="content")
                 x += size + theme.px(4)
                 ink = WARN
+            elif cell.path in self.unfit:  # it can be played, but hardly as the song: its name steps back
+                ink = MUTED
             text = self.fit(cell.text, int(right - x) - self.tail, fonts.body)
             self.create_text(x, middle, anchor="w", text=text, fill=ink, font=fonts.body, tags="content")
             return
@@ -880,6 +909,8 @@ class App:
         self.songs: list[Path] = []
         self.library: Library | None = None
         self.bad: frozenset[Path] = frozenset()
+        self.unfit: frozenset[Path] = frozenset()
+        self.fits: dict[Path, int | None] = {}  # what each score's header says of its match, as last read
         self.held_mode: str | None = None  # the play mode to go back to after an unfiled song
         self.last_search = ""  # searching for it again goes on to the next song that matches
         self.resume: tuple[Path, int] | None = None  # a song stopped part way, and the bar it stopped in
@@ -1331,6 +1362,7 @@ class App:
         except (ScoreError, OSError) as error:
             result = error if isinstance(error, ScoreError) else ScoreError(str(error))
         self.cache[path] = (stamp, result)
+        self.fits[path] = stated_fit(path)
         return result
 
     def refresh(self) -> None:
@@ -1340,9 +1372,10 @@ class App:
         library = read_library(self.scores_dir)
         songs = library.everything
         bad = frozenset(path for path in songs if isinstance(self.read(path), ScoreError))
-        if library != self.library or bad != self.bad:
-            self.library, self.songs, self.bad = library, songs, bad
-            self.browser.show(library, bad)
+        unfit = frozenset(path for path in songs if path not in bad and self.fit_mark(path) == UNFIT)
+        if library != self.library or bad != self.bad or unfit != self.unfit:
+            self.library, self.songs, self.bad, self.unfit = library, songs, bad, unfit
+            self.browser.show(library, bad, unfit)
             self.browser.choose(chosen if chosen in songs else None, reveal=False)
             self.show_selected()
             self.sync_mode(False)
@@ -1353,6 +1386,12 @@ class App:
             self.time_label.configure(text="")
             self.bar_label.configure(text="")
             self.say(EMPTY)
+
+    def fit_mark(self, path: Path) -> str | None:
+        """How a score whose header states its match with its source stands (``fit.grade``; ``read`` keeps
+        what the header says), None for any other."""
+        percent = self.fits.get(path)
+        return None if percent is None else fit_grade(percent)
 
     def selected(self) -> Path | None:
         chosen = self.browser.chosen
@@ -1457,7 +1496,12 @@ class App:
                 self.set_fraction(bar_seconds(score, bar, 1.0) / score.duration_seconds)
             self.say(GO_ON)
             return
-        self.say(self.notice[1] if self.notice else READY)
+        if self.notice:
+            self.say(self.notice[1])
+        elif self.fit_mark(path) in (DOUBTFUL, UNFIT):  # worth knowing before it is played
+            self.say(fit_words(self.fits[path]))
+        else:
+            self.say(READY)
 
     def open_folder(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
@@ -1610,7 +1654,7 @@ class App:
         self.say(f"正在编配 {source.name}…")
         self.root.update_idletasks()
         try:
-            arrange_file(source, target)
+            result = arrange_file(source, target)
         except (OSError, MidiError, ArrangeError) as error:
             try:
                 self.failed_midi[source] = source.stat().st_mtime
@@ -1619,7 +1663,7 @@ class App:
             self.say(f"{source.name} 无法编配：{error}", warn=True)
         else:
             self.refresh()
-            self.notice = (target, done)
+            self.notice = (target, with_fit(done, result.fit))
             self.select(target)
 
     def rearrange(self) -> None:
@@ -1673,7 +1717,7 @@ class App:
         self.failed_midi.pop(source, None)
         self.cache.pop(score, None)
         self.refresh()
-        self.notice = (score, "已重新编配")
+        self.notice = (score, with_fit("已重新编配", result.fit))
         self.select(score)
 
     # ---- recording and transcribing ----

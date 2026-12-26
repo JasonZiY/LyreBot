@@ -71,6 +71,8 @@
 
 录音转出来的曲谱只求弹起来和原曲一样，节拍和小节线不一定规整。钢琴独奏转得最好，配器复杂的曲子（乐队、电子乐）只能当作手改的底稿。
 
+转好以后，底部会显示这份曲谱和原曲的吻合度，曲谱开头也记着。诗琴只有白键，临时升降号多的曲子有不少音弹不出原样：吻合度在 80% 及以下的不太适合用诗琴弹，名字在列表里颜色变浅；81% 到 84% 的可能有些地方走样。
+
 ### 记录演奏
 
 点 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle"> 左边的 <img src="assets/readme/keys.png" alt="键盘" height="22" align="absmiddle">，填上曲名，然后切到游戏，打开琴照常弹。弹完按 <kbd>F8</kbd>、切回 LyreBot 点 <img src="assets/readme/recording.png" alt="■" height="22" align="absmiddle">，或者 30 秒不弹，LyreBot 就把你按的琴键写成「曲名-演奏」的曲谱。写好后底部显示有百分之几的按键在 0.05 秒内照原样弹回，手越稳，写出来的曲谱越整齐。别的自动弹琴工具弹的曲子，同样能这样记成曲谱。

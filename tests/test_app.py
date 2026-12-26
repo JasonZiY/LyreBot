@@ -287,7 +287,7 @@ class Folders(unittest.TestCase):
         self.assertTrue(target.exists())
         self.assertEqual(app.selected(), target)
         root.update()  # the selection event that follows must not wipe the note
-        self.assertEqual(app.status_label.cget("text"), "刚从录音编配好")
+        self.assertEqual(app.status_label.cget("text"), "刚从录音编配好，和原曲吻合 100%")
         self.assertTrue(app.record_button.enabled)
 
         (tools_dir / "mode.txt").write_text("broken")
@@ -2077,7 +2077,7 @@ class Folders(unittest.TestCase):
         self.assertTrue(target.exists())
         self.assertEqual(app.selected(), target)
         root.update()  # the selection event that follows must not wipe the note
-        self.assertEqual(app.status_label.cget("text"), "刚从 MIDI 编配好")
+        self.assertEqual(app.status_label.cget("text"), "刚从 MIDI 编配好，和原曲吻合 100%")  # one voice, as written
         (self.scores / "另一首.txt").write_text("speed=60\na-\n", encoding="utf-8")
         app.refresh()
         app.select(self.scores / "另一首.txt")
@@ -2126,6 +2126,47 @@ class Folders(unittest.TestCase):
         with mock.patch("lyrebot.app.dialogs.confirm", side_effect=[True, False]) as asked:
             app.rearrange()
         self.assertIn("它有 1 个小节和重新编配的结果不一样：第 1 小节。", asked.call_args_list[1].args[1])
+
+    def test_a_score_far_from_what_it_was_arranged_from_steps_back_in_the_list(self):
+        """An arranged score's header says how much of its source it still plays.  One that plays little
+        of it has its name written lighter, and choosing it says why."""
+        from lyrebot.app import App, READY, fit_words, stated_fit, with_fit
+        from lyrebot.fit import Fit, line
+        from lyrebot.theme import INK, MUTED
+        head = ("# 由 MIDI 自动编配：{0}.mid\n# 原曲的音阶相当于 C 大调 / A 小调（没有升降号），不用移调，"
+                "90% 的音落在白键上\n{1}speed=60\na-s-d-f-\n")
+        shares = {"好的": 0.971, "悬的": 0.824, "差的": 0.772, "旧的": None}  # (arranged before scores said so)
+        for name, share in shares.items():
+            stated = line(Fit(share)) + "\n" if share else ""
+            (self.scores / f"{name}.txt").write_text(head.format(name, stated), encoding="utf-8")
+        self.assertEqual([stated_fit(self.scores / f"{name}.txt") for name in shares], [97, 82, 77, None])
+        self.assertIsNone(stated_fit(self.scores / "没有的.txt"))
+        app = App(self.window(), self.scores, self.midi)
+        browser = app.browser
+        self.assertEqual(app.unfit, frozenset({self.scores / "差的.txt"}))
+
+        def inks():
+            return {browser.itemcget(item, "text"): browser.itemcget(item, "fill")
+                    for item in browser.find_withtag("content")
+                    if browser.type(item) == "text" and browser.itemcget(item, "text") in shares}
+        self.assertEqual(inks(), {"好的": INK, "悬的": INK, "差的": MUTED, "旧的": INK})
+        said = {}
+        for name in shares:
+            app.select(self.scores / f"{name}.txt")
+            said[name] = app.status_label.cget("text")
+        self.assertEqual(said, {"好的": READY, "旧的": READY, "悬的": "和原曲吻合 82%，有些地方可能走样",
+                                "差的": "和原曲只吻合 77%，不太适合用诗琴弹"})
+        self.assertEqual(said["差的"], fit_words(77))
+        better = self.scores / "差的.txt"
+        better.write_text(head.format("差的", line(Fit(0.9)) + "\n"), encoding="utf-8")  # arranged again, say
+        os.utime(better, (time.time() + 5, time.time() + 5))
+        app.refresh()
+        self.assertEqual(app.unfit, frozenset())
+        self.assertEqual(inks()["差的"], INK)
+        # what is said of a score just arranged
+        self.assertEqual(with_fit("刚从录音编配好", Fit(0.971)), "刚从录音编配好，和原曲吻合 97%")
+        self.assertEqual(with_fit("已重新编配", Fit(0.772)), "已重新编配，和原曲只吻合 77%，不太适合用诗琴弹")
+        self.assertEqual(with_fit("刚从 MIDI 编配好", None), "刚从 MIDI 编配好")  # (its accompaniment written anew)
 
     def test_deleting_a_score_takes_what_it_was_made_from(self):
         """A score goes with the MIDI file and recording it was made from, and
