@@ -24,14 +24,14 @@ TILE = 44
 # pixels at its longest, so that they all look the same size and read when the tile is shown 22 high.
 ROUND, LINED = 1.18, 27
 FACES = {  # the picture's name here: what the window calls it
-    "play": "play-normal", "stop": "play-stop", "halt": "halt-normal", "record": "record-normal",
+    "play": "play-normal", "halt": "halt-normal", "record": "record-normal",
     "recording": "recording-in", "restart": "restart-normal", "next": "next-normal", "keys": "keys-normal",
     "grow": "grow-normal", "shrink": "shrink-normal", "undo": "undo-normal", "save": "save-normal",
     "guide": "guide-normal", "warning": f"warning:{WARN}:{WARN}", "search": f"magnifier:{MUTED}:{GOLD}",
     "book": "title-start", "pin": "title-pin", "pinned": "title-pinned",
 }
 ON_LEATHER = {"book", "pin", "pinned"}  # the title bar's: on its leather
-ROUNDS = {"play", "stop", "halt"}  # as they are; the rest made so many pixels long:
+ROUNDS = {"play", "halt"}  # as they are; the rest made so many pixels long:
 FIT = {"record": 33, "recording": 33}  # the small round ones a little fuller than the lines
 
 

@@ -1,123 +1,91 @@
 # <img src="assets/lyrebot.png" alt="" height="40" align="absmiddle"> LyreBot
 
-把文本曲谱变成定时的键盘按键，用来在原神等游戏里自动弹琴。也可以从 MIDI 文件、录音或自己的演奏生成曲谱，或者把曲谱导出成简谱。只支持 Windows，便携版下载解压就能用，见 [下载](#下载)。
+把文本曲谱变成定时的键盘按键，在原神等游戏里自动弹琴。曲谱可以手写，也可以从 MIDI 文件、录音或自己的演奏生成，还能导出成简谱。只支持 Windows。
 
 ## 下载
 
-到 [Releases](https://github.com/JasonZiY/LyreBot/releases/latest) 下载名字以 `-portable.zip` 结尾的那个文件，名字里带着版本号，例如 `LyreBot-3.34.2-portable.zip`。它自带 Python，不用另外安装什么；只有从录音生成曲谱要另外下载转录工具，见 [准备转录工具](#准备转录工具)。
+到 [Releases](https://github.com/JasonZiY/LyreBot/releases/latest) 下载名字以 `-portable.zip` 结尾的那个文件，例如 `LyreBot-3.34.2-portable.zip`。它自带 Python，不用另外安装什么。
 
-1. 解压之前，先右键这个 zip，选「属性」，勾选「常规」页最下面的「解除锁定」，再点「确定」。不然 Windows 会把解压出来的每个文件都当成网上下载的，启动时弹出安全警告。
+1. 解压之前，先右键这个 zip，选「属性」，勾选「常规」页最下面的「解除锁定」，再点「确定」。不然启动时 Windows 会弹出安全警告。
 2. 解压到一个自己找得到的普通文件夹，例如 `D:\`，里面会多出一个 `LyreBot` 文件夹。曲谱、MIDI 和录音都放在这个文件夹里。
-3. 打开 `LyreBot` 文件夹，照下面的 [使用](#使用) 启动。文件夹里的 `使用说明.pdf` 和这一页内容相同，各个按钮的小图都在，不联网也能看。
+3. 文件夹里的 `使用说明.pdf` 和这一页内容相同，不联网也能看。
 
-电脑上已经装了 Python 3.11 或更新版本的话，也可以直接下载源码，不用安装其他包，用法完全一样：同一个 Releases 页面上的 Source code (zip)，下载下来叫 `LyreBot-版本号.zip`。本页上方 Code → Download ZIP 给的是最新的改动，名字固定是 `LyreBot-main.zip`，不带版本号。
+电脑上已经装了 Python 3.11 或更新版本的话，也可以用源码，不用安装其他包。同一个 Releases 页面上的 Source code (zip) 是这个版本的源码，下载下来叫 `LyreBot-版本号.zip`；本页上方 Code → Download ZIP 给的是最新的改动，名字固定是 `LyreBot-main.zip`。
 
-## 使用
+## 演奏
 
-1. 双击 `LyreBot.vbs` 启动，不会弹出黑色的命令行窗口。LyreBot 会请求管理员权限，点「是」：游戏以管理员身份运行，LyreBot 也要这样，按键才送得进游戏。启动不了时，改为右键 `Start LyreBot.cmd`，选择「以管理员身份运行」，窗口里会显示报错。
+1. 双击 `LyreBot.vbs` 启动。LyreBot 会请求管理员权限，点「是」：游戏以管理员身份运行，LyreBot 也要这样，按键才送得进游戏。启动不了时，改为右键 `Start LyreBot.cmd`，选择「以管理员身份运行」，窗口里会显示报错。
 2. 在列表里点一下曲名，选中这首曲子。
-3. 双击曲名或点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle">，然后在 2 秒内切到游戏并打开琴。倒计时结束时在前台的窗口就是演奏对象。也可以先在游戏里打开琴，再按 <kbd>F7</kbd>：不用倒计时，立刻对着当前窗口弹选中的曲子。
+3. 双击曲名或点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle">，然后在 2 秒内切到游戏并打开琴，倒数结束时在前台的窗口就是演奏对象。也可以先在游戏里打开琴，再按 <kbd>F7</kbd>，立刻开始。
 4. 按 <kbd>F8</kbd> 或切换到别的窗口，演奏就会停止。
 
-第一次用，可以点标题栏右上角那本打开的书 <img src="assets/readme/book.png" alt="快速开始" height="22" align="absmiddle">（图钉左边），「快速开始」用六步小图讲怎么用。把鼠标停在按钮上，会显示它的用途。
+游戏里没有反应时，可以试着把输入法切成英文。只要 LyreBot 开着，<kbd>F7</kbd> 在哪个窗口里按都算，所以别在打字的窗口里按。标题栏右上角那本打开的书 <img src="assets/readme/book.png" alt="快速开始" height="22" align="absmiddle"> 是「快速开始」，用六步小图把这些再讲一遍；把鼠标停在任何按钮上，都会显示它的用途。
 
-想一边弹一边看着 LyreBot，点标题栏上的图钉 <img src="assets/readme/pin.png" alt="窗口置顶" height="22" align="absmiddle">（最小化按钮左边），窗口就一直盖在游戏和别的窗口上面，图钉立起来、头变成橙色 <img src="assets/readme/pinned.png" alt="取消置顶" height="22" align="absmiddle">；再点一次取消，下次打开还记得。点置顶的 LyreBot 同样算切换窗口，演奏会停下。游戏要用窗口化或无边框窗口，独占全屏时什么窗口都盖不上去。
+停下的曲子会记下停在第几小节，再点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 或按 <kbd>F7</kbd>，就从那一小节接着弹。<img src="assets/readme/restart.png" alt="↺" height="22" align="absmiddle"> 从头弹，<img src="assets/readme/next.png" alt="⏭" height="22" align="absmiddle"> 弹下一首；点一下或拖动进度条，则从选中的那一小节开始。
 
-游戏里没有反应时，可以试着把输入法切成英文：中文输入法或许会有影响。
+「速度」按比例加快或放慢整首曲子，可选 80% 到 200%，也可以点「自定义…」填 25% 到 300% 之间的数值。
 
-### 窗口和列表
+速度旁边的选项决定一首弹完以后做什么。「单曲」就此停下；「单曲循环」「顺序演奏」「随机演奏」会一直弹到按 <kbd>F8</kbd> 或切换窗口为止，后两种在同一个播放列表里挑下一首。OST 和乐曲各是一个播放列表，未归类的曲谱只能单曲或单曲循环。
 
-窗口会回到上次关掉时的位置，大小则总是最窄的默认大小。界面的标题用思源宋体（Noto Serif SC），电脑上没有这款字体时改用微软雅黑。
+想一边弹一边看着 LyreBot，点标题栏上的图钉 <img src="assets/readme/pin.png" alt="窗口置顶" height="22" align="absmiddle">，窗口就一直盖在游戏上面，图钉变成 <img src="assets/readme/pinned.png" alt="取消置顶" height="22" align="absmiddle">，再点一次取消。游戏要用窗口化或无边框窗口；点置顶的 LyreBot 同样算切换窗口，演奏会停下。
 
-列表里的曲目就是 `txt` 文件夹里的 `.txt` 曲谱，文件改动后列表会自动刷新。`txt/OST/地区名` 里的曲谱归到 OST 的对应地区，`txt/乐曲` 里的归到乐曲，其余都是未归类，显示在最上面。新生成的曲谱也放在 `txt` 里，属于未归类；要归类，自己把文件挪进对应的文件夹，或者右键曲子选「移到…」。
+## 曲目列表
 
-打开时只展开 OST，各地区和乐曲都收起，点名字展开；名字后面的数字是里面有几首曲子。曲子分两列，先从上到下排满左列，再排右列。同一组里英文名在前、按字母排，中文名在后、按拼音排。用滚轮或方向键上下翻，界面上没有滚动条。
+列表里的曲目就是 `txt` 文件夹里的 `.txt` 曲谱，文件改动后列表会自动刷新。`txt/OST/地区名` 里的曲谱归到 OST 的对应地区，`txt/乐曲` 里的归到乐曲，其余都是未归类，显示在最上面。点 OST、乐曲或地区的名字展开或收起，用滚轮或方向键上下翻。
 
-在列表下方、播放栏分隔线上面右侧的搜索框 <img src="assets/readme/search.png" alt="搜索" height="22" align="absmiddle"> 里输入曲名中的字，按 <kbd>Enter</kbd>，会跳到第一首名字里有这些字的曲子；再按一次 <kbd>Enter</kbd> 跳到下一首，到底后从头再来。写错的曲谱前面有 <img src="assets/readme/warning.png" alt="⚠" height="22" align="absmiddle">，选中后底部会显示错在哪一行。
+在列表右下方的搜索框 <img src="assets/readme/search.png" alt="搜索" height="22" align="absmiddle"> 里输入曲名中的字，按 <kbd>Enter</kbd> 跳到第一首名字里有这些字的曲子，再按一次跳到下一首。写错的曲谱前面有 <img src="assets/readme/warning.png" alt="⚠" height="22" align="absmiddle">，选中后底部会显示错在哪一行。
 
-### 演奏
-
-只要 LyreBot 开着，<kbd>F7</kbd> 在哪个窗口里按都算，所以别在打字的窗口里按。演奏时 <img src="assets/readme/stop.png" alt="■" height="22" align="absmiddle"> 是灰的，不用点它：切回 LyreBot 的时候演奏就已经停了。
-
-被打断的曲子会记下停在第几小节，之后点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 或按 <kbd>F7</kbd>，就从那一小节的开头接着弹；点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 左边的 <img src="assets/readme/restart.png" alt="↺" height="22" align="absmiddle"> 则从头弹。按住进度条上的圆点拖动，计数会显示拖到了第几小节，松开后同样倒数 2 秒，从那一小节的开头开始演奏；直接点一下进度条也一样。换了曲子或用进度条选了小节，就不再接着弹。点 <img src="assets/readme/next.png" alt="⏭" height="22" align="absmiddle"> 演奏下一首。
-
-「速度」按比例缩放整首曲子，包括曲中的变速，可选 80%、100%、120%、150% 和 200%，也可以点「自定义…」填 25% 到 300% 之间的任意数值。
-
-旁边的选项决定一首弹完以后做什么。「单曲」就此停下，「单曲循环」从头再弹这一首，「顺序演奏」接着弹同一个播放列表的下一首，「随机演奏」像洗牌一样，每次挑一首这一轮还没弹过的，整个列表弹过一遍才重新洗，中途自己点的曲子也算弹过。后三种会一直弹到按 <kbd>F8</kbd> 或切换窗口为止。OST 和乐曲是两个播放列表：OST 顺序演奏时先弹完本地区，再去下一个地区，随机时在整个 OST 里挑。未归类的曲谱不属于任何播放列表，只能单曲或单曲循环。
-
-### 生成和删除曲谱
-
-曲谱也可以不手写：把 MIDI 文件放进 `midi` 文件夹，LyreBot 会自动编配成「曲名-MIDI」的曲谱加进列表（见 [从 MIDI 生成曲谱](#从-midi-生成曲谱)）；点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 左边的 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle">，可以把电脑正在播放的音乐录下来，同样编配成曲谱（见 [从录音生成曲谱](#从录音生成曲谱)）；<img src="assets/readme/record.png" alt="●" height="22" align="absmiddle"> 左边的 <img src="assets/readme/keys.png" alt="键盘" height="22" align="absmiddle"> 会把你在游戏里弹的琴记成曲谱（见 [记录演奏](#记录演奏)）。右键曲子可以把它移到别处、按 MIDI 重新编配、导出成简谱（见 [导出简谱](#导出简谱)）或删除；右键 OST、乐曲或地区名会打开对应的文件夹。
-
-删除（右键选「删除」，或选中后按 <kbd>Delete</kbd>）之前会列出要删的文件，删掉的都进回收站，需要时可以还原。手写的曲谱和「曲名-演奏」只删曲谱本身；从 MIDI 或录音编配的曲谱（「曲名-MIDI」「曲名-录音」，以及第一行写着由哪个 MIDI 编配的曲谱）连同 `midi` 文件夹里的那个 MIDI 和同名录音一起删，不然 LyreBot 一两秒后又会从它们生成一份。导出到 `jianpu_output` 的同名简谱也一起删。
+右键一首曲子，可以把它移到别的分类、导出成简谱或删除，选中后按 <kbd>Delete</kbd> 也是删除。删除之前会列出要删的文件，删掉的都进回收站；从 MIDI 或录音生成的曲谱，会连同 `midi` 文件夹里的那份 MIDI 和录音一起删。右键 OST、乐曲或地区名，会打开对应的文件夹。
 
 ## 试听
 
-想检查一份曲谱，不用进游戏。在列表里选中一首曲子，点右上方垂下来的橙色书签 <img src="assets/readme/ribbon.png" alt="橙色书签" height="22" align="absmiddle">，纸页就翻到这首曲子的简谱；再点一次书签，翻回曲目。简谱和「导出简谱」排得一样，每个小节上方用金色标着小节号，窗口拖宽了，一行就多放几小节。
+想检查一份曲谱，不用进游戏。选中一首曲子，点右上方垂下来的橙色书签 <img src="assets/readme/ribbon.png" alt="橙色书签" height="22" align="absmiddle">，纸页就翻到这首曲子的简谱；再点一次书签，翻回曲目。
 
-在简谱页上点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle">，LyreBot 就用电脑的扬声器从头弹一遍；点简谱上的任何一个音，就从那个音开始。只有这两样会开始试听。声音来自 Windows 自带的 MIDI 合成器，和游戏里的琴不一样，但每个音的音高和按下的时刻都和在游戏里弹的一样，正好听音高和节奏对不对。从 MIDI、录音和演奏生成的曲谱，尤其值得先这样听一遍。
+在简谱页上点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 开始听，点简谱上的任何一个音，就从那个音听起。点 <img src="assets/readme/halt.png" alt="■" height="22" align="absmiddle"> 或按 <kbd>F8</kbd> 停下，下次点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 从停下的地方接着听。声音从电脑的扬声器出来，音色和游戏里的琴不一样，但每个音的音高和按下的时刻都和在游戏里弹的一样。正在响的音变成橙色，页面跟着往下翻。
 
-试听时 LyreBot 留在前台，正在响的音和它所在小节的小节号变成橙色，页面跟着往下翻；自己滚动去看别处时，页面先不跟。<img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 换成 <img src="assets/readme/halt.png" alt="■" height="22" align="absmiddle">，点它或按 <kbd>F8</kbd> 停止，停下时亮着的音，就是下次点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 接着听的地方。听的时候点别的音，直接跳到那里。速度用曲目页「速度」里选的那个，只放一遍。试听时不能演奏、录音或记录演奏；翻回曲目，试听就停下。曲谱文件改了，简谱页一两秒后会照新的重画。
+左下角选音色。钢琴、竖琴、八音盒等十二种和诗琴一样，弹响以后声音自己慢慢消失；分隔线下面的圆号、长笛、风琴、弦乐，键按多久就响多久，用来听曲谱里写的时值对不对，想在晚风圆号这样按住才一直响的乐器上演奏，先用它们听一遍。音色选项右边的 <img src="assets/readme/grow.png" alt="放大" height="22" align="absmiddle"> 把窗口放大到一行四小节，再点一次（这时它是 <img src="assets/readme/shrink.png" alt="缩小" height="22" align="absmiddle">）缩回去。
 
-左下角选音色，默认是钢琴，还有竖琴、钢片琴、八音盒、筝、卡林巴等十二种，都和诗琴一样，弹响以后声音自己慢慢消失。分隔线下面另有圆号、长笛、风琴、弦乐四种，键按多久它们就响多久，按的长短和在游戏里演奏时一模一样，用来听曲谱里写的时值对不对；想在晚风圆号这样按住才一直响的乐器上演奏，先用它们听一遍。试听途中换音色也立刻生效（在这两类之间换，会顿一下，再从原处接着听），选过的下次打开还在。音色选项右边的 <img src="assets/readme/grow.png" alt="放大" height="22" align="absmiddle"> 把窗口放大到一行正好四小节、任意相邻的四行都放得下（屏幕不够大时以屏幕为限）；再点一次（这时它是 <img src="assets/readme/shrink.png" alt="缩小" height="22" align="absmiddle">）缩回最窄的窗口。翻回曲目时，放大了的窗口先缩回去。
+## 修改曲谱
 
-## 修改原文
+简谱页的橙色书签左边还垂着一条绿色书签 <img src="assets/readme/green.png" alt="绿色书签" height="22" align="absmiddle">。点它，翻到这首曲子的原文，也就是 `txt` 里那个文件，写在一张稿纸上。直接改，停手半秒 LyreBot 就按曲谱格式查一遍；有错时，那一行垫一层淡红，稿纸下方写着错在哪里。
 
-简谱页的橙色书签左边还垂着一条绿色书签 <img src="assets/readme/green.png" alt="绿色书签" height="22" align="absmiddle">。点它，翻到这首曲子的原文，也就是 `txt` 里那个文件，写在一张稿纸上。每个小节那一行的左边标着小节号，和简谱页上的一样；注释、空行和 `speed=` 这样的行不标。直接改，停手半秒 LyreBot 就按曲谱格式查一遍；有错时，那一行垫一层淡红，稿纸下方写着错在哪里，错在小节里的会说第几小节。
+左下角两个按钮是撤销 <img src="assets/readme/undo.png" alt="撤销" height="22" align="absmiddle">（<kbd>Ctrl</kbd>+<kbd>Z</kbd>）和保存 <img src="assets/readme/save.png" alt="保存" height="22" align="absmiddle">（<kbd>Ctrl</kbd>+<kbd>S</kbd>），同一行最右边的 <img src="assets/readme/guide.png" alt="?" height="22" align="absmiddle"> 打开一张曲谱格式速查卡，可以边看边写。有错时不能保存，也不能翻页；没有错时，翻页会自动保存。点绿色书签回到简谱，点橙色书签回曲目。
 
-左下角两个按钮是撤销 <img src="assets/readme/undo.png" alt="撤销" height="22" align="absmiddle">（<kbd>Ctrl</kbd>+<kbd>Z</kbd>）和保存 <img src="assets/readme/save.png" alt="保存" height="22" align="absmiddle">（<kbd>Ctrl</kbd>+<kbd>S</kbd>），同一行最右边的 <img src="assets/readme/guide.png" alt="?" height="22" align="absmiddle"> 打开一张曲谱格式速查卡，开在窗口旁边，边看边写，再点一次或按 <kbd>Esc</kbd> 收起，翻回曲目时也会收起。撤销最多退回这次翻进来时的样子。有错时不能保存，也不能翻页：点保存或任何一条书签，都只会冒出那句报错。翻页时没存的改动会自动存。点绿色书签回到简谱，简谱照新的重画；点橙色书签回曲目。在原文页时按 <kbd>F7</kbd> 不会开始演奏。关闭 LyreBot 时原文有错，会先问一句。
+曲谱是普通的文本文件，一行一个小节，用键盘字母写音，用符号写时值，比如 `a-` 是中音 1 弹一拍，`|` 分开同时演奏的声部。完整的写法见 [曲谱格式](docs/曲谱格式.md)。
 
-## 手写曲谱
+## 添加曲谱
 
-曲谱是普通的文本文件，一行一个小节，用键盘字母写音，用符号写时值，比如 `a-` 是中音 1 弹一拍，`|` 分开同时演奏的声部。键位、时值、连音、琶音、倚音和变速的写法见 [曲谱格式](docs/曲谱格式.md)。
+除了手写，曲谱还可以由 LyreBot 生成，办法有下面三种。生成的曲谱放在 `txt` 里，属于未归类，右键选「移到…」可以归类。它们是自动编出来的，请先 [试听](#试听) 一遍，再按需修改。
 
-## 从 MIDI 生成曲谱
+### 从 MIDI 生成曲谱
 
-把 `.mid` 文件放进 `midi` 文件夹，LyreBot 开着时一两秒后、没开时下次启动时，就会在 `txt` 文件夹里生成曲谱，并在列表里选中它。`飞鼠进行曲.mid` 编出来的曲谱叫「飞鼠进行曲-MIDI」，和录音转出来的「曲名-录音」、键盘记下来的「曲名-演奏」区分开；录音转成的 MIDI（旁边有同名的录音，或者名字以「-录音」结尾）沿用原来的名字。编配时不会演奏，演奏时也不会编配。
+把 `.mid` 文件放进 `midi` 文件夹，LyreBot 开着时一两秒后、没开时下次启动时，就会编配出「曲名-MIDI」的曲谱，并在列表里选中它。编配时会自动挑出旋律、移调并重写伴奏，和弦是按音高猜出来的，可能猜错。
 
-已经有同名曲谱（或者叫「曲名-MIDI」的曲谱）的 MIDI 不会再编配，曲谱放在 `txt` 里哪个文件夹都算，所以手改过的曲谱不会被覆盖。曲谱的第一行写着它是从哪个 MIDI 编配的，所以改名或挪进别的文件夹以后，也不会再从这个 MIDI 生成一份旧名字的曲谱。编配失败的 MIDI 只提示一次，换一份同名文件进去会再试。
+已经有曲谱的 MIDI 不会再编配，所以手改过的曲谱不会被覆盖。想按 MIDI 从头再来，在列表里右键那首曲子，选「从 MIDI 重新编配」；新编的和现在的曲谱有不一样的小节时，会列出这些小节再问一次。
 
-想按 MIDI 从头再来，在列表里右键那首曲子，选「从 MIDI 重新编配」，确认后照 `midi` 文件夹里那份 MIDI 重新编配整首，长一些的曲子要几秒。新编的和现在的曲谱有不一样的小节时（多半是手改过的），会列出这些小节再问一次，点「仍然覆盖」才覆盖，按 <kbd>Enter</kbd> 或点「保留原来的」都不改。录音转出的曲子用的仍是转写好的那份 MIDI，不会重新转写录音。
+### 从录音生成曲谱
 
-编配时会自动挑出旋律、移调并重写伴奏。和弦是按音高猜出来的，可能猜错，生成后请先试听（见 [试听](#试听)），再按需修改。自动判断不对时可以用命令行手动指定，参数见 [手动调整](docs/原理与开发记录.md#手动调整)，编配的步骤见 [从 MIDI 编配](docs/原理与开发记录.md#从-midi-编配)。
+这一项要另外下载转录工具，LyreBot 没有自带：三个文件一共约 1.3 GB，其中 MuScriptor 模型只能用于非商业用途。一步一步的装法见 [从录音生成曲谱-安装说明](docs/从录音生成曲谱-安装说明.md)。
 
-## 从录音生成曲谱
+点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 左边的 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle">，填上曲名，然后在别处播放想编配的音乐，视频网站、音乐软件、游戏里的背景音乐都可以。LyreBot 录的是电脑扬声器正在播放的声音，所以开始前先关掉其他声音。有声音时才开始录，点 <img src="assets/readme/recording.png" alt="■" height="22" align="absmiddle">、安静 5 秒或录满 10 分钟时结束，随后自动转成「曲名-录音」的曲谱。手头有音频文件的话，也可以直接放进 `midi` 文件夹：WAV 可以直接转，MP3、FLAC、M4A、OGG 需要电脑上装有 [ffmpeg](https://ffmpeg.org/)。
 
-点 <img src="assets/readme/play.png" alt="▶" height="22" align="absmiddle"> 左边的 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle">，填上曲名（录音和曲谱都叫「曲名-录音」，不填就按时间起名），然后在别处播放想编配的音乐，视频网站、音乐软件、游戏里的背景音乐都可以。LyreBot 录的是电脑扬声器正在播放的声音，所以开始前先关掉其他声音。有声音时才开始录（等 5 分钟还没有声音就不录了），点 <img src="assets/readme/recording.png" alt="■" height="22" align="absmiddle">、安静 5 秒或录满 10 分钟时结束。
+录音转出来的曲谱只求弹起来和原曲一样，节拍和小节线不一定规整。钢琴独奏转得最好，配器复杂的曲子（乐队、电子乐）只能当作手改的底稿。
 
-录完以后，录音存成 `midi` 文件夹里的「曲名-录音.wav」，再由 MuScriptor 模型转成同名的 MIDI，最后照上一节的方法编配成 `txt` 里的曲谱并选中它。转录在后台进行，不影响演奏；演奏时不会开始新的转录。也可以直接把音频文件放进 `midi` 文件夹：WAV 可以直接转，MP3、FLAC、M4A、OGG 需要电脑上装有 [ffmpeg](https://ffmpeg.org/)。已经有同名 MIDI 或曲谱的音频不会再转。
+### 记录演奏
 
-录音转出来的曲谱只求弹起来和原曲一样，节拍和小节线不一定规整。钢琴独奏转得最好，配器复杂的曲子（乐队、电子乐）只能当作手改的底稿，转完先听一遍。转录是怎么做的、准确度如何，见 [转录录音](docs/原理与开发记录.md#转录录音)。
-
-### 准备转录工具
-
-转录要用到 [audio.cpp](https://github.com/0xShug0/audio.cpp)（Apache-2.0 许可证）和 MuScriptor 模型（CC BY-NC 4.0 许可证，只能用于非商业用途），LyreBot 没有自带。三个文件一共约 1.3 GB，都不用登录就能下载。一步一步的装法、怎么检查装好了、常见的报错，见 [从录音生成曲谱-安装说明](docs/从录音生成曲谱-安装说明.md)。
-
-## 记录演奏
-
-点 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle"> 左边的 <img src="assets/readme/keys.png" alt="键盘" height="22" align="absmiddle">，填上曲名（曲谱叫「曲名-演奏」，不填就按时间起名），然后切到游戏，打开琴照常弹。LyreBot 在后台记下你按的每一个琴键和按下的时刻；弹完按 <kbd>F8</kbd>、切回 LyreBot 点 <img src="assets/readme/recording.png" alt="■" height="22" align="absmiddle">，或者 30 秒不弹，就把记下的按键写成 `txt` 文件夹里的曲谱并选中它（5 分钟内一个琴键都没按就不记了，最长记 30 分钟）。只记 21 个琴键；按着 <kbd>Ctrl</kbd>、<kbd>Alt</kbd> 或 <kbd>Win</kbd> 时按的键、LyreBot 自己的窗口在前台时按的键都不算；按住不放的键只算一次。别的程序模拟出来的按键也会记下，所以别的自动弹琴工具弹的曲子同样能记成曲谱。
-
-写谱的目标只有一个：用 LyreBot 弹回去时，每个键按下的时刻都和你弹的一样。写好后底部显示有百分之几的按键在 0.05 秒内照原样弹回，手越稳，写出来的曲谱越整齐。写谱的方法和测试结果见 [记录演奏](docs/原理与开发记录.md#记录演奏)。
+点 <img src="assets/readme/record.png" alt="●" height="22" align="absmiddle"> 左边的 <img src="assets/readme/keys.png" alt="键盘" height="22" align="absmiddle">，填上曲名，然后切到游戏，打开琴照常弹。弹完按 <kbd>F8</kbd>、切回 LyreBot 点 <img src="assets/readme/recording.png" alt="■" height="22" align="absmiddle">，或者 30 秒不弹，LyreBot 就把你按的琴键写成「曲名-演奏」的曲谱。写好后底部显示有百分之几的按键在 0.05 秒内照原样弹回，手越稳，写出来的曲谱越整齐。别的自动弹琴工具弹的曲子，同样能这样记成曲谱。
 
 ## 导出简谱
 
-在列表里右键一首曲子，选「导出简谱」，就会在 `jianpu_output` 文件夹里生成同名的网页，并用浏览器打开。想要 PDF，在浏览器里打印，选「另存为 PDF」即可。
-
-录音编出来的和键盘记下来的曲谱，导出时节奏会整理得便于阅读，右上角有注明；曲谱本身不改，演奏仍照曲谱。版式和各类曲谱的导出方式见 [导出简谱](docs/原理与开发记录.md#导出简谱)。
-
-命令行也可以导出，在 LyreBot 文件夹里运行，可以一次给多个曲谱：
-
-```text
-python\python.exe -m lyrebot.jianpu txt/OST/枫丹/柔灯轻漾时.txt
-```
-
-这是便携版自带的 Python。用自己装的 Python 运行源码的，把开头的 `python\python.exe` 换成 `python`。
+在列表里右键一首曲子，选「导出简谱」，就会在 `jianpu_output` 文件夹里生成同名的网页，并用浏览器打开。想要 PDF，在浏览器里打印，选「另存为 PDF」即可。录音编出来的和键盘记下来的曲谱，导出时节奏会整理得便于阅读，右上角有注明；曲谱本身不改，演奏仍照曲谱。
 
 ## 更多文档
 
+这一页只讲怎么用。各项功能的细则和原理都在下面几份文档里。
+
 - [曲谱格式](docs/曲谱格式.md)：手写和修改曲谱时查阅。
 - [从录音生成曲谱-安装说明](docs/从录音生成曲谱-安装说明.md)：一步一步装好转录工具。
-- [原理与开发记录](docs/原理与开发记录.md)：编配、转录、记录演奏和导出的原理，测试结果，代码结构。
+- [原理与开发记录](docs/原理与开发记录.md)：这一页没有展开的细则（什么时候编配、删除时一起删什么、记下哪些按键、各种时限），编配、转录、记录演奏和导出的原理，命令行用法，测试结果，代码结构。
 - [编配曲谱的手动改动](docs/编配曲谱的手动改动.md)：由 MIDI 和录音编配的曲谱里，哪些地方后来手动改过。
 
 ## 曲谱来源
