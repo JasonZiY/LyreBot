@@ -1,38 +1,38 @@
 # 由 MIDI 自动编配：悠远的关怀-录音.mid
-# 原曲的音阶相当于 C 大调 / A 小调（没有升降号），不用移调，98% 的音落在白键上
-# 和原曲的吻合度 95%
+# 原曲的音阶相当于 G 大调 / E 小调（1 个升号），升 5 个半音移成 C 大调 / A 小调，97% 的音落在白键上
+# 和原曲的吻合度 94%
 # 旋律：第 1 部分
 # 拍号 4/4；第 1 声部是旋律，第 2 声部是原曲伴奏弹的音
 # 节拍是从音符推断的：约每分钟 74 拍（四分音符），速度平稳，4/4 拍
 speed=74
-h.e.w.e.t.y.w.e.|0----
-h.e.w.e.t.y.w.e.|0----
-h.d.s.d.t.y.w.e.|cn--g-d.s.
-h.e.w.e.t.y.w.e.|bad.g.s-a.n.a.s.
-h.e.w.e.t.y.w.e.|vnd-g-g-h-
-h.e.w.e.t.y.w.e.|cmd---d.h.
-h.e.w.e.t.y.w.e.|vf-.g.bmd.s.a.s.
-h.e.w.e.t.y.w.e.|nd-s.a.bn-d.s.
-h.e.w.e.t.y.w.e.|zvn--xbn-.b.
-h.e.w.e.t.y.w.e.|cn---.cn.
-.e.w.e.t.y.w.e.|----
-h.e.w.e.t-e.w.|n.n.x.c.b-n-
-e.t.w-q.h.q.w.|m.m.x.c.b-m-
-e-t-t-y-|z.z.x.c.b-z-
-e---e.y.|z.c.n.c.n.c.c.c.  # 改动 伴奏♯1→z
-y-.t.e.w.q.w.|x.n.d.f.c.m.g.d.
-e-w.q.h-e.w.|v.n.s.d.s.n.cs.d.
-h-.d.h-.g.|x.n.a-c.m.n.b.
-h-d.g.h-y.u.|n.a.0-n-ch.j.
-q-j.h.g-d.s.|va.z.nm.cn.b.x.cm.x.
-d-h--d.f.|cn.c.na.c.n.c.cn.m.  # 改动 ♯4→f
-g-f.d.f-.s.|zb.b.c.cn.x.c.a.xn.  # 改动 ♯4→f ♯4→f
-d~c~n~m~d~d~h~j~e-h.j.|c-c.n.c-cn.m.
-q-j.h.g-w-|zna-m.n.xbm-s-
-e-t-w-q.j.|zad-bag-xms-a.m.
-h--h-.g.|zvn--xnm-.b.
-h~g~h-d.g.h.s.d.|cn.nd.s.0-.b-
-n.d.s.d.g.h.s.d.|c---b-
-q~y---.~|nh~d---.~
+s.h.g.h.q.w.g.h.|0----
+s.h.g.h.q.w.g.h.|0----
+s.n.b.n.q.w.g.h.|xn--a-n.b.
+s.h.g.h.q.w.g.h.|zvn.a.b-f.s.v.b.
+s.h.g.h.q.w.g.h.|xn-a-a-s-
+s.h.g.h.q.w.g.h.|cn---n.s.
+s.h.g.h.q.w.g.h.|n-.a.adh.g.v.b.  # 改动 伴奏♭7→n
+s.h.g.h.q.w.g.h.|xn-b.f.as-n.b.
+s.h.g.h.q.w.g.h.|xv--zbs-.a.
+s.h.g.h.q.w.g.h.|xn---.xns.
+.h.g.h.q.w.g.h.|----
+s.h.g.h.q-h.g.|x.x.b.n.a-x-
+h.q.g-f.s.f.g.|c.c.b.n.a-c-
+h-q-q-w-|v.v.b.n.a-v-
+h---h.w.|v.n.s.n.s.n.n.n.  # 改动 伴奏♯4→v
+w-.q.h.g.f.g.|b.s.h.h.n.d.a.n.  # 改动 伴奏♭7→h
+h-g.f.s-h.g.|n.s.b.n.b.x.bn.n.  # 改动 伴奏♭7→n
+s-.n.s-.a.|b.x.v-n.c.x.z.
+s-n.a.s-w.e.|x.v.0-x-ns.d.
+r-e.w.q-h.g.|f.v.sd.ns.za.b.nd.b.
+h-w--h.j.|xn.n.sf.n.s.n.ns.md.
+q-j.h.j-.g.|va.a.nm.ns.bm.n.f.bs.
+h~n~s~d~h~h~w~e~y-w.e.|n-n.s.n-ns.d.
+r-e.w.q-t-|vsf-d.s.zad-g-
+y-q-t-r.e.|vfh-af-bdg-f.d.
+w--w-.q.|vs--zsd-.a.
+w~q~w-h.q.w.g.h.|xns.sh.g.0-.za-
+x.n.b.n.a.s.b.n.|0---z-
+f~w---.~|xs~h---.~
 --.0-.|--.0-.
 0----|0----
