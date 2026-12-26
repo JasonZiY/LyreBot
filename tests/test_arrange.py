@@ -156,6 +156,41 @@ class Pieces(unittest.TestCase):
         shift, _ = choose_shift(tune, [])
         self.assertEqual({(t.pitch + shift) % 12 for t in tune}, {0, 2, 4, 7, 9})
 
+    def tune_with_two_b(self, flats):
+        """A tune on C D E G A with two B, over a bass of C and G with ``flats`` bars of B♭: five
+        semitones down every B♭ is on a white key and the two B are not."""
+        steps = (0, 2, 4, 7, 9, 7, 4, 2)
+        tune = [tone(i, i + 1, 72 + (11 if i in (20, 22) else steps[i % 8])) for i in range(64)]
+        bass = [tone(4 * bar, 4 * bar + 2, 46 if bar < flats else 48) for bar in range(16)]
+        bass += [tone(4 * bar + 2, 4 * bar + 4, 55) for bar in range(16)]
+        return tune, bass
+
+    def test_a_key_that_keeps_the_whole_tune_is_taken_when_it_costs_little(self):
+        tune, bass = self.tune_with_two_b(flats=4)
+        shift, share = choose_shift(tune, bass)
+        self.assertEqual(shift, 0)  # where it is: every note of the tune is on a white key
+        self.assertTrue(all((t.pitch + shift) % 12 in (0, 2, 4, 5, 7, 9, 11) for t in tune))
+        self.assertLess(share, 1.0)  # the four B♭ of the bass are what it costs
+        from unittest import mock
+        with mock.patch("lyrebot.arrange.WHOLE_TUNE", 0):  # by the weight on white keys alone
+            self.assertEqual(choose_shift(tune, bass)[0], -5)
+        result = arrange(parse_midi(song((0, [(t.start, t.end, t.pitch) for t in tune]),
+                                         (1, [(t.start, t.end, t.pitch) for t in bass]))), accompaniment="keep")
+        self.assertEqual(result.shift, 0)
+        self.assertEqual([change for change in result.changes if change.voice == 0], [])  # the tune as written
+
+    def test_a_key_that_serves_the_rest_far_better_is_kept(self):
+        tune, bass = self.tune_with_two_b(flats=16)  # B♭ in every bar: more than the tune's two notes are worth
+        self.assertEqual(choose_shift(tune, bass)[0], -5)
+
+    def test_a_tune_no_key_keeps_whole_is_placed_as_before(self):
+        chromatic = [tone(i, i + 1, 60 + i % 12) for i in range(24)]
+        tune, bass = self.tune_with_two_b(flats=4)
+        from unittest import mock
+        with mock.patch("lyrebot.arrange.WHOLE_TUNE", 0):
+            before = choose_shift(chromatic, bass), choose_shift([], bass)
+        self.assertEqual((choose_shift(chromatic, bass), choose_shift([], bass)), before)  # (nor with no tune)
+
     def test_black_keys_move_away_from_their_neighbours(self):
         self.assertEqual(snap_line([69, 68, 69]), [69, 67, 69])  # A G♯ A -> A G A
         self.assertEqual(snap_line([72, 70, 69]), [72, 71, 69])  # C B♭ A -> C B A

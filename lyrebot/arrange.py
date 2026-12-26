@@ -77,6 +77,8 @@ MIXED_VALUE = re.compile(r"\{\d+/(?!3\})\d+\}")
 QUARTER, HALF = Fraction(1, 4), Fraction(1, 2)
 LEGATO = Fraction(1, 8)
 SWITCH = 6.0  # what moving the melody to another octave costs, in beats of misplaced notes
+# The share of the notes' weight on white keys that a key may give up to keep the whole tune on them.
+WHOLE_TUNE = Fraction(1, 50)
 KEY_CHANGE = 0.8  # what changing key part way costs, in average bars of notes left on black keys
 # A key shorter than this is a borrowed cadence or an ending, not a modulation.  Eight bars less the one a
 # recording's bar lines can cut in two: drawn from the notes, they may fall part way into the written bars.
@@ -540,10 +542,22 @@ def choose_shift(melody: list[Tone], others: list[Tone]) -> tuple[int, float]:
     leave the song where it is if that is one of them.  Otherwise prefer the
     shift that uses F and B least: pentatonic tunes then sit on C, D, E, G
     and A, the way they are written in jianpu.
+
+    The tune as it is comes first, though.  The accompaniment's notes can be
+    replaced or left out and the song is still the song; a note of the tune
+    moved by a semitone is heard at once, as if the passage were in the wrong
+    key.  So when the best transposition leaves notes of the tune on black
+    keys, one that keeps every note of it on white keys is taken instead, if
+    it puts at most ``WHOLE_TUNE`` less of the weight there.  (半入江风半入云,
+    from a piano score: a tune on C D E G A with two B; five semitones down
+    its bass B♭ of eight bars became playable and the two B did not.  Someone
+    arranging it for the lyre by hand had left it where it was.)
     """
     classes = [Fraction(0)] * 12
+    tune = [Fraction(0)] * 12
     for tone in melody:
         classes[tone.pitch % 12] += 3 * _weight(tone)
+        tune[tone.pitch % 12] += _weight(tone)
     for tone in others:
         classes[tone.pitch % 12] += _weight(tone)
     total = sum(classes)
@@ -551,11 +565,20 @@ def choose_shift(melody: list[Tone], others: list[Tone]) -> tuple[int, float]:
     def white(shift: int) -> Fraction:
         return sum((classes[(step - shift) % 12] for step in WHITE), Fraction(0))
 
+    def whole(shift: int) -> bool:
+        """Whether every note of the tune lands on a white key."""
+        return not any(tune[(step - shift) % 12] for step in range(12) if step not in WHITE)
+
     def rank(shift: int) -> tuple:
         avoided = classes[(5 - shift) % 12] + classes[(11 - shift) % 12]
         return -white(shift), shift != 0, avoided, abs(shift), -shift
 
     shift = min(range(-5, 7), key=rank)
+    if not whole(shift):
+        kept = [other for other in range(-5, 7)
+                if whole(other) and white(other) >= white(shift) - WHOLE_TUNE * total]
+        if kept:
+            shift = min(kept, key=rank)
     return shift, float(white(shift) / total) if total else 1.0
 
 
